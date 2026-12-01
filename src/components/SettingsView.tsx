@@ -35,6 +35,9 @@ import { t } from '../i18n/translations';
 
 interface SettingsViewProps {
   state: AppState;
+  userEmail?: string | null;
+  onSignOut?: () => void;
+  onOpenAuth?: () => void;
   onUpdateProfile: (patch: Partial<UserProfile>, recalc?: boolean) => void;
   onUpdateGoals: (patch: Partial<NutritionGoals>) => void;
   onRecalcGoals: () => void;
@@ -47,6 +50,9 @@ interface SettingsViewProps {
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
   state,
+  userEmail,
+  onSignOut,
+  onOpenAuth,
   onUpdateProfile,
   onUpdateSettings,
   onResetAll,
@@ -182,6 +188,34 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             )}
             <div className="text-sm text-neutral-400 mt-0.5">
               {profile.age} {tr.yearsOld}
+            </div>
+            <div className="mt-1.5 flex items-center gap-2">
+              {userEmail ? (
+                <>
+                  <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 truncate max-w-[150px]">
+                    ☁️ {userEmail}
+                  </span>
+                  {onSignOut && (
+                    <button
+                      type="button"
+                      onClick={onSignOut}
+                      className="text-[11px] font-bold text-rose-500 hover:underline"
+                    >
+                      {isTr ? 'Çıkış Yap' : 'Sign Out'}
+                    </button>
+                  )}
+                </>
+              ) : (
+                onOpenAuth && (
+                  <button
+                    type="button"
+                    onClick={onOpenAuth}
+                    className="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline"
+                  >
+                    {isTr ? 'Bulut Senkronizasyonu için Giriş Yap' : 'Sign in for Cloud Sync'}
+                  </button>
+                )
+              )}
             </div>
           </div>
         </div>

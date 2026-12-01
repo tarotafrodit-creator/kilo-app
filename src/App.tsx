@@ -1,9 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { BarChart3, Home, Plus, Settings } from 'lucide-react';
 import { MainTab } from './types';
 import { useAppState } from './store/useAppState';
 import { t } from './i18n/translations';
 import { computeStreak, getTodayKey } from './utils/calculations';
+import { fetchUserAppState, supabase, upsertUserAppState } from './services/supabase';
+import { AuthScreen } from './components/AuthScreen';
 import { OnboardingWizard } from './components/OnboardingWizard';
 import { HomeView } from './components/HomeView';
 import { ProgressView } from './components/ProgressView';
@@ -36,9 +38,94 @@ export function App() {
   const [selectedDate, setSelectedDate] = useState<string>(getTodayKey());
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeModal, setActiveModal] = useState<ActiveModalType>(null);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [guestMode, setGuestMode] = useState<boolean>(
+    () => localStorage.getItem('kilo_guest_mode') === '1'
+  );
+  const [authReady, setAuthReady] = useState<boolean>(!supabase);
+  const syncTimerRef = useRef<number | null>(null);
+  const skipNextSyncRef = useRef<boolean>(false);
 
   const tr = t(state.settings.language);
   const { streakCount } = useMemo(() => computeStreak(state.entries), [state.entries]);
+
+  // Listen to Supabase Auth state and load cloud data on sign in
+  useEffect(() => {
+    if (!supabase) {
+      setAuthReady(true);
+      return;
+    }
+
+    supabase.auth.getSession().then(async ({ data }) => {
+      const session = data.session;
+      if (session?.user) {
+        setUserId(session.user.id);
+        setUserEmail(session.user.email || null);
+        const remote = await fetchUserAppState(session.user.id);
+        if (remote) {
+          skipNextSyncRef.current = true;
+          importState(remote);
+        }
+      }
+      setAuthReady(true);
+    });
+
+    const { data: sub } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      if (session?.user) {
+        setUserId(session.user.id);
+        setUserEmail(session.user.email || null);
+        const remote = await fetchUserAppState(session.user.id);
+        if (remote) {
+          skipNextSyncRef.current = true;
+          importState(remote);
+        }
+      } else {
+        setUserId(null);
+        setUserEmail(null);
+      }
+    });
+
+    return () => {
+      sub.subscription.unsubscribe();
+    };
+  }, []);
+
+  // Debounced sync to Supabase whenever state changes for signed-in users
+  useEffect(() => {
+    if (!supabase || !userId) return;
+    if (skipNextSyncRef.current) {
+      skipNextSyncRef.current = false;
+      return;
+    }
+    if (syncTimerRef.current) window.clearTimeout(syncTimerRef.current);
+    syncTimerRef.current = window.setTimeout(() => {
+      upsertUserAppState(userId, state);
+    }, 800);
+    return () => {
+      if (syncTimerRef.current) window.clearTimeout(syncTimerRef.current);
+    };
+  }, [state, userId]);
+
+  if (!authReady) {
+    return (
+      <div className="min-h-screen w-full bg-neutral-100 dark:bg-neutral-950 flex items-center justify-center">
+        <div className="w-8 h-8 rounded-full border-2 border-neutral-900 dark:border-white border-t-transparent animate-spin" />
+      </div>
+    );
+  }
+
+  if (supabase && !userId && !guestMode) {
+    return (
+      <AuthScreen
+        language={state.settings.language}
+        onContinueGuest={() => {
+          localStorage.setItem('kilo_guest_mode', '1');
+          setGuestMode(true);
+        }}
+      />
+    );
+  }
 
   if (!state.profile.onboardingCompleted) {
     return (
@@ -92,6 +179,16 @@ export function App() {
           {activeTab === 'settings' && (
             <SettingsView
               state={state}
+              userEmail={userEmail}
+              onSignOut={async () => {
+                if (supabase) await supabase.auth.signOut();
+                localStorage.removeItem('kilo_guest_mode');
+                setGuestMode(false);
+              }}
+              onOpenAuth={() => {
+                localStorage.removeItem('kilo_guest_mode');
+                setGuestMode(false);
+              }}
               onUpdateProfile={updateProfile}
               onUpdateGoals={updateGoals}
               onRecalcGoals={recalculateGoalsFromProfile}

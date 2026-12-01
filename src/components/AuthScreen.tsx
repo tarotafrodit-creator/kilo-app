@@ -1,0 +1,190 @@
+import React, { useState } from 'react';
+import { Loader2, Lock, Mail, Sparkles } from 'lucide-react';
+import { supabase } from '../services/supabase';
+import { Language } from '../types';
+
+interface AuthScreenProps {
+  language: Language;
+  onContinueGuest: () => void;
+}
+
+export const AuthScreen: React.FC<AuthScreenProps> = ({ language, onContinueGuest }) => {
+  const isTr = language === 'tr';
+  const [mode, setMode] = useState<'login' | 'signup'>('login');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [info, setInfo] = useState('');
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!supabase) return;
+    setError('');
+    setInfo('');
+    setLoading(true);
+    try {
+      if (mode === 'login') {
+        const { error: err } = await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        });
+        if (err) throw err;
+      } else {
+        const { data, error: err } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+        });
+        if (err) throw err;
+        if (!data.session) {
+          setInfo(
+            isTr
+              ? 'Kayıt başarılı! E-postanıza gelen doğrulama bağlantısına tıkladıktan sonra giriş yapabilirsiniz.'
+              : 'Account created! Please check your email to confirm, then sign in.'
+          );
+        }
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Kimlik doğrulama hatası');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen w-full bg-neutral-100 dark:bg-neutral-950 flex items-center justify-center sm:p-4">
+      <div className="w-full max-w-[430px] min-h-screen sm:min-h-[844px] sm:rounded-[40px] bg-white dark:bg-[#0D0F12] text-neutral-900 dark:text-neutral-50 shadow-2xl sm:border border-neutral-200 dark:border-neutral-800 flex flex-col justify-between p-6">
+        <div className="pt-8">
+          <div className="flex items-center gap-2.5 mb-6">
+            <div className="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 flex items-center justify-center text-emerald-600">
+              <Sparkles className="w-6 h-6" />
+            </div>
+            <div>
+              <span className="text-2xl font-extrabold tracking-tight block leading-none">
+                Kilo
+              </span>
+              <span className="text-xs text-neutral-400">
+                {isTr ? 'Yapay Zeka Destekli Beslenme' : 'AI Nutrition & Weight Tracker'}
+              </span>
+            </div>
+          </div>
+
+          <h1 className="text-[28px] font-extrabold leading-tight tracking-tight mb-2">
+            {mode === 'login'
+              ? isTr
+                ? 'Tekrar hoş geldin'
+                : 'Welcome back'
+              : isTr
+                ? 'Hesabını oluştur'
+                : 'Create your account'}
+          </h1>
+          <p className="text-sm text-neutral-500 dark:text-neutral-400 mb-6">
+            {isTr
+              ? 'Verilerin tüm cihazlarında güvenle senkronize edilsin.'
+              : 'Keep your meals, macros, and weight synced across devices.'}
+          </p>
+
+          <div className="grid grid-cols-2 bg-neutral-100 dark:bg-neutral-900 p-1 rounded-2xl mb-5">
+            <button
+              type="button"
+              onClick={() => {
+                setMode('login');
+                setError('');
+                setInfo('');
+              }}
+              className={`py-2.5 rounded-xl text-xs font-bold transition ${
+                mode === 'login'
+                  ? 'bg-white dark:bg-neutral-800 shadow-sm'
+                  : 'text-neutral-500'
+              }`}
+            >
+              {isTr ? 'Giriş Yap' : 'Sign In'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('signup');
+                setError('');
+                setInfo('');
+              }}
+              className={`py-2.5 rounded-xl text-xs font-bold transition ${
+                mode === 'signup'
+                  ? 'bg-white dark:bg-neutral-800 shadow-sm'
+                  : 'text-neutral-500'
+              }`}
+            >
+              {isTr ? 'Kayıt Ol' : 'Sign Up'}
+            </button>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-3.5">
+            <div className="relative">
+              <Mail className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder={isTr ? 'E-posta adresin' : 'Email address'}
+                className="w-full pl-10 pr-4 py-3.5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-900 dark:focus:ring-white"
+              />
+            </div>
+
+            <div className="relative">
+              <Lock className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="password"
+                required
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={isTr ? 'Şifren (en az 6 karakter)' : 'Password (min 6 chars)'}
+                className="w-full pl-10 pr-4 py-3.5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-900 dark:focus:ring-white"
+              />
+            </div>
+
+            {error && (
+              <div className="p-3 rounded-2xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 text-xs font-semibold">
+                {error}
+              </div>
+            )}
+            {info && (
+              <div className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
+                {info}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-4 rounded-2xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-bold text-sm flex items-center justify-center gap-2 hover:opacity-95 disabled:opacity-50 transition"
+            >
+              {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+              <span>
+                {mode === 'login'
+                  ? isTr
+                    ? 'Giriş Yap'
+                    : 'Sign In'
+                  : isTr
+                    ? 'Kayıt Ol'
+                    : 'Create Account'}
+              </span>
+            </button>
+          </form>
+        </div>
+
+        <div className="pt-6 space-y-3">
+          <button
+            type="button"
+            onClick={onContinueGuest}
+            className="w-full py-3.5 rounded-2xl border border-neutral-200 dark:border-neutral-800 text-xs font-bold text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 transition"
+          >
+            {isTr
+              ? 'Üyeliksiz devam et (yalnızca bu cihazda saklanır)'
+              : 'Continue as guest (stored on this device only)'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
