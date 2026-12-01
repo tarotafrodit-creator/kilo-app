@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#111827" />
+      <stop offset="100%" stop-color="#05070A" />
+    </linearGradient>
+    <linearGradient id="emerald" x1="120" y1="110" x2="392" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4ADE80" />
+      <stop offset="100%" stop-color="#10B981" />
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="48%" r="45%">
+      <stop offset="0%" stop-color="#22C55E" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#22C55E" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- Rounded App Icon Background -->
+  <rect width="512" height="512" rx="116" fill="url(#bg)" />
+  <circle cx="256" cy="256" r="210" fill="url(#glow)" />
+
+  <!-- AI Scan Frame Corners -->
+  <path
+    d="M112 178V142C112 125.431 125.431 112 142 112H178M334 112H370C386.569 112 400 125.431 400 142V178M400 334V370C400 386.569 386.569 400 370 400H334M178 400H142C125.431 400 112 386.569 112 370V334"
+    stroke="url(#emerald)"
+    stroke-width="24"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Apple Leaf -->
+  <path
+    d="M258 158C262 132 284 118 308 122C306 146 286 164 258 158Z"
+    fill="url(#emerald)"
+  />
+
+  <!-- Stylized Apple Silhouette -->
+  <path
+    d="M256 184C286 158 340 166 350 222C362 286 318 366 276 366C264 366 260 358 256 358C252 358 248 366 236 366C194 366 150 286 162 222C172 166 226 158 256 184Z"
+    fill="url(#emerald)"
+    fill-opacity="0.22"
+    stroke="url(#emerald)"
+    stroke-width="18"
+    stroke-linejoin="round"
+  />
+
+  <!-- AI Sparkle in Center -->
+  <path
+    d="M256 224L265 253L294 262L265 271L256 300L247 271L218 262L247 253L256 224Z"
+    fill="#FFFFFF"
+  />
+</svg>

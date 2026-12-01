@@ -1,0 +1,17 @@
+{
+  "name": "Kilo — AI Kalori ve Kilo Takibi",
+  "short_name": "Kilo",
+  "description": "Gemini AI destekli kalori, makro, su ve kilo takip uygulaması",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#05070A",
+  "theme_color": "#111827",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
