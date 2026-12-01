@@ -1,0 +1,1374 @@
+import React, { useMemo, useRef, useState } from 'react';
+import {
+  Camera,
+  Dumbbell,
+  ImagePlus,
+  Loader2,
+  Plus,
+  Search,
+  Send,
+  Sparkles,
+  Trash2,
+  X,
+} from 'lucide-react';
+import {
+  ActivityLevel,
+  AppState,
+  ChatMessage,
+  DailyLogEntry,
+  Gender,
+  NutritionGoals,
+  SavedFoodItem,
+  UserProfile,
+} from '../types';
+import { EXERCISE_PRESETS, FOOD_DATABASE } from '../data/catalog';
+import {
+  analyzeFoodFromPhoto,
+  analyzeFoodFromText,
+  MealAnalysisResult,
+  sendNutritionChat,
+} from '../services/gemini';
+import { t } from '../i18n/translations';
+import { formatWeight, getTodayKey } from '../utils/calculations';
+
+export type ActiveModalType =
+  | null
+  | 'photo'
+  | 'text'
+  | 'chat'
+  | 'search'
+  | 'saved'
+  | 'exercise'
+  | 'addWeight'
+  | 'personal'
+  | 'nutrition'
+  | 'weightGoal'
+  | 'weightHistory'
+  | 'about';
+
+interface ActionModalsProps {
+  modal: ActiveModalType;
+  state: AppState;
+  selectedDate: string;
+  onClose: () => void;
+  onAddEntry: (entry: DailyLogEntry) => void;
+  onAddWeight: (weightKg: number, date: string) => void;
+  onRemoveWeight: (id: string) => void;
+  onRemoveSavedFood: (id: string) => void;
+  onAppendChat: (msgs: ChatMessage[]) => void;
+  onClearChat: () => void;
+  onUpdateProfile: (patch: Partial<UserProfile>, recalc?: boolean) => void;
+  onUpdateGoals: (patch: Partial<NutritionGoals>) => void;
+  onRecalcGoals: () => void;
+}
+
+async function compressImageToBase64(file: File): Promise<{ base64: string; mimeType: string; dataUrl: string }> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Dosya okunamadı'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Görsel yüklenemedi'));
+      img.onload = () => {
+        const maxDim = 1024;
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          const ratio = Math.min(maxDim / width, maxDim / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          reject(new Error('Canvas hatası'));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+        const base64 = dataUrl.split(',')[1] || '';
+        resolve({ base64, mimeType: 'image/jpeg', dataUrl });
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+export const ActionModals: React.FC<ActionModalsProps> = ({
+  modal,
+  state,
+  selectedDate,
+  onClose,
+  onAddEntry,
+  onAddWeight,
+  onRemoveWeight,
+  onRemoveSavedFood,
+  onAppendChat,
+  onClearChat,
+  onUpdateProfile,
+  onUpdateGoals,
+  onRecalcGoals,
+}) => {
+  const { profile, goals, settings, entries, savedFoods, weightHistory, chatMessages } = state;
+  const isTr = settings.language === 'tr';
+  const tr = t(settings.language);
+
+  // Photo analysis state
+  const photoInputRef = useRef<HTMLInputElement>(null);
+  const [photoPreview, setPhotoPreview] = useState<string>('');
+  const [photoBase64, setPhotoBase64] = useState<string>('');
+  const [photoMime, setPhotoMime] = useState<string>('image/jpeg');
+  const [photoNote, setPhotoNote] = useState('');
+  const [analyzing, setAnalyzing] = useState(false);
+  const [analysisError, setAnalysisError] = useState('');
+  const [analysisResult, setAnalysisResult] = useState<MealAnalysisResult | null>(null);
+  const [portionMult, setPortionMult] = useState(1);
+
+  // Text analysis state
+  const [textDesc, setTextDesc] = useState('');
+
+  // Chat state
+  const [chatInput, setChatInput] = useState('');
+  const [chatLoading, setChatLoading] = useState(false);
+  const [chatError, setChatError] = useState('');
+
+  // Search food state
+  const [searchQuery, setSearchQuery] = useState('');
+  const [customFoodOpen, setCustomFoodOpen] = useState(false);
+  const [customFood, setCustomFood] = useState({
+    name: '',
+    portionLabel: '1 porsiyon',
+    calories: 250,
+    proteinG: 15,
+    carbsG: 25,
+    fatG: 8,
+  });
+
+  // Exercise state
+  const [selectedExId, setSelectedExId] = useState(EXERCISE_PRESETS[0].id);
+  const [exDuration, setExDuration] = useState(30);
+  const [customExName, setCustomExName] = useState('');
+
+  // Weight modal state
+  const [newWeight, setNewWeight] = useState(profile.currentWeightKg);
+  const [newWeightDate, setNewWeightDate] = useState(getTodayKey());
+
+  // Personal / Nutrition / WeightGoal edits
+  const [personalDraft, setPersonalDraft] = useState({
+    gender: profile.gender,
+    age: profile.age,
+    heightCm: profile.heightCm,
+    activityLevel: profile.activityLevel,
+  });
+  const [goalsDraft, setGoalsDraft] = useState({
+    calories: goals.calories,
+    proteinG: goals.proteinG,
+    carbsG: goals.carbsG,
+    fatG: goals.fatG,
+    waterLiters: goals.waterLiters,
+  });
+  const [weightGoalDraft, setWeightGoalDraft] = useState({
+    currentWeightKg: profile.currentWeightKg,
+    targetWeightKg: profile.targetWeightKg,
+    weeklyPaceKg: profile.weeklyPaceKg,
+  });
+
+  const filteredDb = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return FOOD_DATABASE;
+    return FOOD_DATABASE.filter(
+      (f) => f.name.toLowerCase().includes(q) || (f.category || '').toLowerCase().includes(q)
+    );
+  }, [searchQuery]);
+
+  // Compute remaining macros for AI Chat context
+  const todayStats = useMemo(() => {
+    const dayEntries = entries.filter((e) => e.date === selectedDate);
+    let consumed = 0;
+    let burned = 0;
+    let p = 0;
+    let c = 0;
+    let f = 0;
+    for (const e of dayEntries) {
+      if (e.type === 'meal') {
+        consumed += e.calories;
+        p += e.proteinG;
+        c += e.carbsG;
+        f += e.fatG;
+      } else {
+        burned += e.caloriesBurned;
+      }
+    }
+    return {
+      dayEntries,
+      remCal: goals.calories + burned - consumed,
+      remP: goals.proteinG - p,
+      remC: goals.carbsG - c,
+      remF: goals.fatG - f,
+    };
+  }, [entries, selectedDate, goals]);
+
+  if (!modal) return null;
+
+  const handlePhotoSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setAnalysisError('');
+    setAnalysisResult(null);
+    setPortionMult(1);
+    try {
+      const compressed = await compressImageToBase64(file);
+      setPhotoPreview(compressed.dataUrl);
+      setPhotoBase64(compressed.base64);
+      setPhotoMime(compressed.mimeType);
+    } catch (err) {
+      setAnalysisError(err instanceof Error ? err.message : 'Görsel işlenemedi');
+    }
+  };
+
+  const handleRunPhotoAnalysis = async () => {
+    if (!photoBase64) return;
+    setAnalyzing(true);
+    setAnalysisError('');
+    try {
+      const res = await analyzeFoodFromPhoto(
+        '',
+        settings.geminiModel,
+        photoBase64,
+        photoMime,
+        photoNote,
+        settings.language
+      );
+      setAnalysisResult(res);
+      setPortionMult(1);
+    } catch (err) {
+      setAnalysisError(err instanceof Error ? err.message : 'Analiz başarısız');
+    } finally {
+      setAnalyzing(false);
+    }
+  };
+
+  const handleRunTextAnalysis = async () => {
+    if (!textDesc.trim()) return;
+    setAnalyzing(true);
+    setAnalysisError('');
+    try {
+      const res = await analyzeFoodFromText(
+        '',
+        settings.geminiModel,
+        textDesc.trim(),
+        settings.language
+      );
+      setAnalysisResult(res);
+      setPortionMult(1);
+    } catch (err) {
+      setAnalysisError(err instanceof Error ? err.message : 'Analiz başarısız');
+    } finally {
+      setAnalyzing(false);
+    }
+  };
+
+  const handleLogAnalyzedMeal = (source: 'photo' | 'text') => {
+    if (!analysisResult) return;
+    onAddEntry({
+      id: `meal-${Date.now()}`,
+      date: selectedDate,
+      createdAt: Date.now(),
+      type: 'meal',
+      name: analysisResult.mealTitle,
+      portionLabel:
+        portionMult === 1
+          ? analysisResult.items.map((i) => i.name).slice(0, 2).join(', ') || '1 porsiyon'
+          : `${portionMult}x porsiyon`,
+      calories: Math.round(analysisResult.totalCalories * portionMult),
+      proteinG: Math.round(analysisResult.totalProteinG * portionMult),
+      carbsG: Math.round(analysisResult.totalCarbsG * portionMult),
+      fatG: Math.round(analysisResult.totalFatG * portionMult),
+      imageDataUrl: source === 'photo' ? photoPreview : undefined,
+      source,
+      notes: analysisResult.healthNote,
+    });
+    setAnalysisResult(null);
+    setPhotoPreview('');
+    setPhotoBase64('');
+    setTextDesc('');
+    onClose();
+  };
+
+  const handleSendChat = async (customPrompt?: string) => {
+    const msgText = (customPrompt ?? chatInput).trim();
+    if (!msgText) return;
+    setChatError('');
+    const userMsg: ChatMessage = {
+      id: `u-${Date.now()}`,
+      role: 'user',
+      text: msgText,
+      timestamp: Date.now(),
+    };
+    onAppendChat([userMsg]);
+    if (!customPrompt) setChatInput('');
+    setChatLoading(true);
+    try {
+      const res = await sendNutritionChat('', settings.geminiModel, chatMessages, msgText, {
+        profile,
+        goals,
+        remainingCalories: todayStats.remCal,
+        remainingProtein: todayStats.remP,
+        remainingCarbs: todayStats.remC,
+        remainingFat: todayStats.remF,
+        todayEntries: todayStats.dayEntries,
+        lang: settings.language,
+      });
+      const aiMsg: ChatMessage = {
+        id: `a-${Date.now()}`,
+        role: 'assistant',
+        text: res.reply,
+        timestamp: Date.now(),
+        suggestedMeal: res.suggestedMeal || undefined,
+      };
+      onAppendChat([aiMsg]);
+    } catch (err) {
+      setChatError(err instanceof Error ? err.message : 'Sohbet hatası');
+    } finally {
+      setChatLoading(false);
+    }
+  };
+
+  const handleLogCatalogFood = (item: SavedFoodItem, source: 'search' | 'saved') => {
+    onAddEntry({
+      id: `meal-${Date.now()}`,
+      date: selectedDate,
+      createdAt: Date.now(),
+      type: 'meal',
+      name: item.name,
+      portionLabel: item.portionLabel,
+      calories: item.calories,
+      proteinG: item.proteinG,
+      carbsG: item.carbsG,
+      fatG: item.fatG,
+      source,
+    });
+    onClose();
+  };
+
+  const selectedEx = EXERCISE_PRESETS.find((e) => e.id === selectedExId) || EXERCISE_PRESETS[0];
+  const estimatedBurned = Math.round(
+    ((selectedEx.met * 3.5 * profile.currentWeightKg) / 200) * exDuration
+  );
+
+  const modalTitleMap: Record<Exclude<ActiveModalType, null>, string> = {
+    photo: tr.photoAnalysis,
+    text: tr.textAnalysis,
+    chat: tr.aiChat,
+    search: tr.searchFood,
+    saved: tr.savedFoods,
+    exercise: tr.addExercise,
+    addWeight: tr.addWeight,
+    personal: tr.personalInfo,
+    nutrition: tr.nutritionGoals,
+    weightGoal: tr.targetAndWeight,
+    weightHistory: tr.weightHistory,
+    about: isTr ? 'Kilo Hakkında' : 'About Kilo',
+  };
+
+  return (
+    <div
+      className="absolute inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-end justify-center animate-fade-in"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-h-[90%] rounded-t-[32px] bg-white dark:bg-[#14171D] text-neutral-900 dark:text-neutral-50 border-t border-neutral-200 dark:border-neutral-800 flex flex-col overflow-hidden animate-float-up shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Sheet Header */}
+        <div className="px-5 pt-4 pb-3 border-b border-neutral-100 dark:border-neutral-800 flex items-center justify-between shrink-0">
+          <h3 className="text-lg font-extrabold tracking-tight">{modalTitleMap[modal]}</h3>
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-8 h-8 rounded-full bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center hover:bg-neutral-200 dark:hover:bg-neutral-700"
+            aria-label={tr.close}
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Sheet Body */}
+        <div className="flex-1 overflow-y-auto p-5 space-y-4 no-scrollbar">
+          {/* 1. PHOTO ANALYSIS */}
+          {modal === 'photo' && (
+            <>
+              <input
+                ref={photoInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="hidden"
+                onChange={handlePhotoSelect}
+              />
+
+              {!photoPreview ? (
+                <button
+                  type="button"
+                  onClick={() => photoInputRef.current?.click()}
+                  className="w-full py-12 rounded-3xl border-2 border-dashed border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900/50 flex flex-col items-center justify-center gap-3 hover:border-emerald-500 transition"
+                >
+                  <div className="w-16 h-16 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 flex items-center justify-center">
+                    <Camera className="w-8 h-8" />
+                  </div>
+                  <div className="text-sm font-bold">
+                    {isTr ? 'Yemek fotoğrafı seç veya çek' : 'Choose or capture a meal photo'}
+                  </div>
+                  <div className="text-xs text-neutral-400">
+                    {isTr ? 'Gemini Vision kaloriyi ve makroları otomatik çıkarır' : 'Gemini Vision estimates calories & macros'}
+                  </div>
+                </button>
+              ) : (
+                <div className="space-y-3">
+                  <div className="relative rounded-3xl overflow-hidden border border-neutral-200 dark:border-neutral-800">
+                    <img src={photoPreview} alt="Meal" className="w-full max-h-56 object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => photoInputRef.current?.click()}
+                      className="absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-black/70 text-white text-xs font-bold flex items-center gap-1.5"
+                    >
+                      <ImagePlus className="w-3.5 h-3.5" />
+                      {isTr ? 'Değiştir' : 'Change'}
+                    </button>
+                  </div>
+
+                  <input
+                    type="text"
+                    value={photoNote}
+                    onChange={(e) => setPhotoNote(e.target.value)}
+                    placeholder={
+                      isTr
+                        ? 'İsteğe bağlı not (örn: sossuz, yarım porsiyon)'
+                        : 'Optional note (e.g. no sauce, half portion)'
+                    }
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-sm"
+                  />
+
+                  {!analysisResult && (
+                    <button
+                      type="button"
+                      onClick={handleRunPhotoAnalysis}
+                      disabled={analyzing}
+                      className="w-full py-3.5 rounded-2xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-50"
+                    >
+                      {analyzing ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span>{isTr ? 'Gemini Analiz Ediyor...' : 'Analyzing with Gemini...'}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles className="w-4 h-4" />
+                          <span>{isTr ? 'Fotoğrafı Analiz Et' : 'Analyze Photo'}</span>
+                        </>
+                      )}
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {analysisError && (
+                <div className="p-3 rounded-2xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 text-xs font-semibold">
+                  {analysisError}
+                </div>
+              )}
+
+              {analysisResult && (
+                <div className="rounded-3xl bg-emerald-50/60 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/25 p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="font-extrabold text-base">{analysisResult.mealTitle}</div>
+                      <div className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
+                        {analysisResult.healthNote}
+                      </div>
+                    </div>
+                    <div className="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 shrink-0">
+                      {Math.round(analysisResult.totalCalories * portionMult)} kcal
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 text-center text-xs font-bold">
+                    <div className="py-2 rounded-xl bg-white dark:bg-neutral-900">
+                      Protein: {Math.round(analysisResult.totalProteinG * portionMult)}g
+                    </div>
+                    <div className="py-2 rounded-xl bg-white dark:bg-neutral-900">
+                      Karb: {Math.round(analysisResult.totalCarbsG * portionMult)}g
+                    </div>
+                    <div className="py-2 rounded-xl bg-white dark:bg-neutral-900">
+                      Yağ: {Math.round(analysisResult.totalFatG * portionMult)}g
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    {analysisResult.items.map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="flex items-center justify-between text-xs py-1 border-b border-emerald-200/50 dark:border-emerald-500/15 last:border-0"
+                      >
+                        <span>
+                          <strong>{item.name}</strong> ({item.portionLabel})
+                        </span>
+                        <span className="font-semibold">
+                          {Math.round(item.calories * portionMult)} kcal
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Portion Multiplier */}
+                  <div className="flex items-center justify-between pt-1">
+                    <span className="text-xs font-semibold text-neutral-500">
+                      {isTr ? 'Porsiyon Çarpanı:' : 'Portion:'}
+                    </span>
+                    <div className="flex gap-1.5">
+                      {[0.5, 1, 1.5, 2].map((mult) => (
+                        <button
+                          key={mult}
+                          type="button"
+                          onClick={() => setPortionMult(mult)}
+                          className={`px-2.5 py-1 rounded-lg text-xs font-bold ${
+                            portionMult === mult
+                              ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900'
+                              : 'bg-white dark:bg-neutral-800'
+                          }`}
+                        >
+                          {mult}x
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleLogAnalyzedMeal('photo')}
+                    className="w-full py-3.5 rounded-2xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 transition"
+                  >
+                    {isTr ? 'Öğüne Ekle' : 'Add Meal'}
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+
+          {/* 2. TEXT ANALYSIS */}
+          {modal === 'text' && (
+            <>
+              <textarea
+                rows={3}
+                value={textDesc}
+                onChange={(e) => setTextDesc(e.target.value)}
+                placeholder={
+                  isTr
+                    ? 'Örn: Sabah 2 haşlanmış yumurta, 1 dilim tam buğday ekmeği, 5 zeytin ve 1 fincan şekersiz kahve içtim.'
+                    : 'e.g. 2 boiled eggs, 1 slice whole wheat toast, 5 olives and black coffee'
+                }
+                className="w-full p-3.5 rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+
+              <div className="flex flex-wrap gap-1.5">
+                {(isTr
+                  ? [
+                      '2 haşlanmış yumurta ve 1 dilim beyaz peynir',
+                      '150g ızgara tavuk göğsü ve bulgur pilavı',
+                      '1 adet lahmacun ve ayran',
+                    ]
+                  : [
+                      '2 boiled eggs and avocado toast',
+                      '150g grilled chicken breast with rice',
+                    ]
+                ).map((example) => (
+                  <button
+                    key={example}
+                    type="button"
+                    onClick={() => setTextDesc(example)}
+                    className="text-[11px] px-2.5 py-1.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 transition text-left"
+                  >
+                    {example}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={handleRunTextAnalysis}
+                disabled={analyzing || !textDesc.trim()}
+                className="w-full py-3.5 rounded-2xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-50"
+              >
+                {analyzing ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>{isTr ? 'Hesaplanıyor...' : 'Calculating...'}</span>
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="w-4 h-4" />
+                    <span>{isTr ? 'Metni Analiz Et' : 'Analyze Meal'}</span>
+                  </>
+                )}
+              </button>
+
+              {analysisError && (
+                <div className="p-3 rounded-2xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 text-xs font-semibold">
+                  {analysisError}
+                </div>
+              )}
+
+              {analysisResult && (
+                <div className="rounded-3xl bg-emerald-50/60 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/25 p-4 space-y-3">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <div className="font-extrabold text-base">{analysisResult.mealTitle}</div>
+                      <div className="text-xs text-neutral-500 mt-0.5">
+                        {analysisResult.healthNote}
+                      </div>
+                    </div>
+                    <div className="text-xl font-extrabold text-emerald-600 shrink-0">
+                      {analysisResult.totalCalories} kcal
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 text-center text-xs font-bold">
+                    <div className="py-2 rounded-xl bg-white dark:bg-neutral-900">
+                      Protein: {analysisResult.totalProteinG}g
+                    </div>
+                    <div className="py-2 rounded-xl bg-white dark:bg-neutral-900">
+                      Karb: {analysisResult.totalCarbsG}g
+                    </div>
+                    <div className="py-2 rounded-xl bg-white dark:bg-neutral-900">
+                      Yağ: {analysisResult.totalFatG}g
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleLogAnalyzedMeal('text')}
+                    className="w-full py-3.5 rounded-2xl bg-emerald-600 text-white font-bold text-sm"
+                  >
+                    {isTr ? 'Öğüne Ekle' : 'Add Meal'}
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+
+          {/* 3. KILO AI CHAT */}
+          {modal === 'chat' && (
+            <div className="flex flex-col h-[62vh]">
+              <div className="flex items-center justify-between text-xs text-neutral-500 py-2">
+                <span>
+                  {isTr ? 'Kalan:' : 'Remaining:'}{' '}
+                  <strong className="text-neutral-900 dark:text-white">
+                    {Math.round(todayStats.remCal)} kcal
+                  </strong>{' '}
+                  (P:{Math.round(todayStats.remP)}g · K:{Math.round(todayStats.remC)}g · Y:
+                  {Math.round(todayStats.remF)}g)
+                </span>
+                {chatMessages.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={onClearChat}
+                    className="text-rose-500 font-semibold"
+                  >
+                    {isTr ? 'Temizle' : 'Clear'}
+                  </button>
+                )}
+              </div>
+
+              <div className="flex-1 overflow-y-auto space-y-3 pr-1 no-scrollbar">
+                {chatMessages.length === 0 && (
+                  <div className="py-6 text-center space-y-3">
+                    <div className="w-12 h-12 rounded-2xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 flex items-center justify-center mx-auto">
+                      <Sparkles className="w-6 h-6" />
+                    </div>
+                    <div className="text-sm font-bold">
+                      {isTr ? 'Kilo AI Beslenme Koçu' : 'Kilo AI Nutrition Coach'}
+                    </div>
+                    <div className="flex flex-wrap justify-center gap-2">
+                      {(isTr
+                        ? [
+                            'Kalan kalorime göre akşam yemeği öner',
+                            'Protein açığımı nasıl kapatabilirim?',
+                            'Sağlıklı 200 kalorilik atıştırmalık öner',
+                          ]
+                        : [
+                            'Suggest a dinner for my remaining calories',
+                            'How can I hit my protein goal today?',
+                          ]
+                      ).map((chip) => (
+                        <button
+                          key={chip}
+                          type="button"
+                          onClick={() => handleSendChat(chip)}
+                          className="px-3 py-2 rounded-2xl bg-neutral-100 dark:bg-neutral-800 text-xs font-semibold hover:bg-neutral-200 dark:hover:bg-neutral-700 transition"
+                        >
+                          {chip}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {chatMessages.map((msg) => (
+                  <div
+                    key={msg.id}
+                    className={`flex flex-col ${
+                      msg.role === 'user' ? 'items-end' : 'items-start'
+                    }`}
+                  >
+                    <div
+                      className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap ${
+                        msg.role === 'user'
+                          ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 rounded-br-sm'
+                          : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 rounded-bl-sm'
+                      }`}
+                    >
+                      {msg.text}
+                    </div>
+                    {msg.suggestedMeal && (
+                      <div className="mt-2 max-w-[85%] rounded-2xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/70 dark:bg-emerald-500/10 p-3 space-y-2">
+                        <div className="flex items-center justify-between gap-2 text-xs font-bold">
+                          <span>{msg.suggestedMeal.name}</span>
+                          <span className="text-emerald-600">
+                            {msg.suggestedMeal.calories} kcal
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-neutral-500">
+                          P:{msg.suggestedMeal.proteinG}g · K:{msg.suggestedMeal.carbsG}g · Y:
+                          {msg.suggestedMeal.fatG}g
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onAddEntry({
+                              id: `meal-${Date.now()}`,
+                              date: selectedDate,
+                              createdAt: Date.now(),
+                              type: 'meal',
+                              name: msg.suggestedMeal!.name,
+                              portionLabel: msg.suggestedMeal!.portionLabel,
+                              calories: msg.suggestedMeal!.calories,
+                              proteinG: msg.suggestedMeal!.proteinG,
+                              carbsG: msg.suggestedMeal!.carbsG,
+                              fatG: msg.suggestedMeal!.fatG,
+                              source: 'chat',
+                            });
+                            onClose();
+                          }}
+                          className="w-full py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold"
+                        >
+                          + {isTr ? 'Öğüne Ekle' : 'Log Meal'}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+
+                {chatLoading && (
+                  <div className="flex items-center gap-2 text-xs text-neutral-400">
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>{isTr ? 'Kilo AI düşünüyor...' : 'Thinking...'}</span>
+                  </div>
+                )}
+              </div>
+
+              {chatError && (
+                <div className="text-xs text-rose-500 font-semibold py-1">{chatError}</div>
+              )}
+
+              <div className="pt-3 flex gap-2">
+                <input
+                  type="text"
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && handleSendChat()}
+                  placeholder={isTr ? 'Ne yemek istersin? Sor...' : 'Ask Kilo AI...'}
+                  className="flex-1 px-4 py-3 rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-sm focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => handleSendChat()}
+                  disabled={chatLoading || !chatInput.trim()}
+                  className="w-12 h-12 rounded-2xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 flex items-center justify-center disabled:opacity-40"
+                >
+                  <Send className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* 4. SEARCH FOOD */}
+          {modal === 'search' && (
+            <>
+              <div className="relative">
+                <Search className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={isTr ? 'Yiyecek ara (yumurta, tavuk, salata...)' : 'Search foods...'}
+                  className="w-full pl-10 pr-4 py-3 rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-sm focus:outline-none"
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setCustomFoodOpen((v) => !v)}
+                className="w-full py-2.5 px-3 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-xs font-bold flex items-center justify-center gap-1.5"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>{isTr ? 'Listede yoksa manuel ekle' : 'Add custom food manually'}</span>
+              </button>
+
+              {customFoodOpen && (
+                <div className="p-3.5 rounded-2xl border border-neutral-200 dark:border-neutral-700 space-y-2.5">
+                  <input
+                    type="text"
+                    value={customFood.name}
+                    onChange={(e) => setCustomFood({ ...customFood, name: e.target.value })}
+                    placeholder={isTr ? 'Yiyecek adı' : 'Food name'}
+                    className="w-full px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-sm"
+                  />
+                  <div className="grid grid-cols-4 gap-2 text-xs">
+                    <div>
+                      <span className="text-neutral-400">Kcal</span>
+                      <input
+                        type="number"
+                        value={customFood.calories}
+                        onChange={(e) =>
+                          setCustomFood({ ...customFood, calories: Number(e.target.value) })
+                        }
+                        className="w-full mt-0.5 px-2 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900"
+                      />
+                    </div>
+                    <div>
+                      <span className="text-neutral-400">Prot(g)</span>
+                      <input
+                        type="number"
+                        value={customFood.proteinG}
+                        onChange={(e) =>
+                          setCustomFood({ ...customFood, proteinG: Number(e.target.value) })
+                        }
+                        className="w-full mt-0.5 px-2 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900"
+                      />
+                    </div>
+                    <div>
+                      <span className="text-neutral-400">Karb(g)</span>
+                      <input
+                        type="number"
+                        value={customFood.carbsG}
+                        onChange={(e) =>
+                          setCustomFood({ ...customFood, carbsG: Number(e.target.value) })
+                        }
+                        className="w-full mt-0.5 px-2 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900"
+                      />
+                    </div>
+                    <div>
+                      <span className="text-neutral-400">Yağ(g)</span>
+                      <input
+                        type="number"
+                        value={customFood.fatG}
+                        onChange={(e) =>
+                          setCustomFood({ ...customFood, fatG: Number(e.target.value) })
+                        }
+                        className="w-full mt-0.5 px-2 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900"
+                      />
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!customFood.name.trim()) return;
+                      handleLogCatalogFood(
+                        { id: `custom-${Date.now()}`, ...customFood },
+                        'search'
+                      );
+                    }}
+                    className="w-full py-2.5 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-bold"
+                  >
+                    {tr.add}
+                  </button>
+                </div>
+              )}
+
+              <div className="space-y-2">
+                {filteredDb.map((item) => (
+                  <div
+                    key={item.id}
+                    className="rounded-2xl border border-neutral-200/80 dark:border-neutral-800 p-3 flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-bold text-sm truncate">{item.name}</div>
+                      <div className="text-xs text-neutral-400">
+                        {item.portionLabel} · P:{item.proteinG}g K:{item.carbsG}g Y:{item.fatG}g
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleLogCatalogFood(item, 'search')}
+                      className="px-3 py-1.5 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-bold shrink-0"
+                    >
+                      + {item.calories} kcal
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+
+          {/* 5. SAVED FOODS */}
+          {modal === 'saved' && (
+            <div className="space-y-2.5">
+              {savedFoods.length === 0 ? (
+                <div className="text-center py-10 text-sm text-neutral-400">
+                  {isTr
+                    ? 'Henüz kayıtlı yiyeceğiniz yok. Anasayfadaki yemeklerin yer imi ikonuna dokunarak kaydedebilirsiniz.'
+                    : 'No saved foods yet. Tap the bookmark icon on any logged meal to save it.'}
+                </div>
+              ) : (
+                savedFoods.map((item) => (
+                  <div
+                    key={item.id}
+                    className="rounded-2xl border border-neutral-200/80 dark:border-neutral-800 p-3.5 flex items-center justify-between gap-2"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="font-bold text-sm truncate">{item.name}</div>
+                      <div className="text-xs text-neutral-400">
+                        {item.calories} kcal · P:{item.proteinG}g K:{item.carbsG}g Y:{item.fatG}g
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleLogCatalogFood(item, 'saved')}
+                      className="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shrink-0"
+                    >
+                      + {tr.add}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onRemoveSavedFood(item.id)}
+                      className="p-2 text-neutral-400 hover:text-rose-500"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+
+          {/* 6. EXERCISE */}
+          {modal === 'exercise' && (
+            <>
+              <div className="grid grid-cols-2 gap-2.5">
+                {EXERCISE_PRESETS.map((ex) => {
+                  const selected = ex.id === selectedExId;
+                  return (
+                    <button
+                      key={ex.id}
+                      type="button"
+                      onClick={() => setSelectedExId(ex.id)}
+                      className={`p-3 rounded-2xl border-2 text-left transition flex items-center gap-2.5 ${
+                        selected
+                          ? 'border-neutral-900 dark:border-white bg-neutral-50 dark:bg-neutral-800'
+                          : 'border-neutral-200 dark:border-neutral-800'
+                      }`}
+                    >
+                      <span className="text-xl">{ex.emoji}</span>
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold truncate">
+                          {isTr ? ex.nameTr : ex.nameEn}
+                        </div>
+                        <div className="text-[10px] text-neutral-400">
+                          {isTr ? ex.intensityTr : ex.intensityEn}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-neutral-500 block mb-1">
+                  {isTr ? 'Özel isim (isteğe bağlı)' : 'Custom name (optional)'}
+                </label>
+                <input
+                  type="text"
+                  value={customExName}
+                  onChange={(e) => setCustomExName(e.target.value)}
+                  placeholder={isTr ? selectedEx.nameTr : selectedEx.nameEn}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-sm"
+                />
+              </div>
+
+              <div>
+                <div className="flex justify-between text-sm font-bold mb-2">
+                  <span>{isTr ? 'Süre' : 'Duration'}</span>
+                  <span>
+                    {exDuration} {isTr ? 'dk' : 'min'}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={5}
+                  max={180}
+                  step={5}
+                  value={exDuration}
+                  onChange={(e) => setExDuration(Number(e.target.value))}
+                  className="w-full accent-emerald-500"
+                />
+              </div>
+
+              <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 p-4 flex items-center justify-between">
+                <span className="text-sm font-semibold flex items-center gap-2">
+                  <Dumbbell className="w-4 h-4 text-emerald-600" />
+                  {isTr ? 'Tahmini Yakılan Kalori' : 'Estimated Burn'}
+                </span>
+                <span className="text-xl font-extrabold text-emerald-600">
+                  {estimatedBurned} kcal
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  onAddEntry({
+                    id: `ex-${Date.now()}`,
+                    date: selectedDate,
+                    createdAt: Date.now(),
+                    type: 'exercise',
+                    name: customExName.trim() || (isTr ? selectedEx.nameTr : selectedEx.nameEn),
+                    durationMin: exDuration,
+                    caloriesBurned: estimatedBurned,
+                  });
+                  onClose();
+                }}
+                className="w-full py-3.5 rounded-2xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-bold text-sm"
+              >
+                {tr.addExercise}
+              </button>
+            </>
+          )}
+
+          {/* 7. ADD WEIGHT */}
+          {modal === 'addWeight' && (
+            <>
+              <div className="text-center py-2">
+                <div className="text-4xl font-extrabold">{newWeight.toFixed(1)} kg</div>
+              </div>
+              <input
+                type="range"
+                min={35}
+                max={180}
+                step={0.1}
+                value={newWeight}
+                onChange={(e) => setNewWeight(Number(e.target.value))}
+                className="w-full accent-neutral-900 dark:accent-white"
+              />
+              <div>
+                <label className="text-xs font-semibold text-neutral-500 block mb-1">
+                  {isTr ? 'Tarih' : 'Date'}
+                </label>
+                <input
+                  type="date"
+                  value={newWeightDate}
+                  onChange={(e) => setNewWeightDate(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-sm"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  onAddWeight(newWeight, newWeightDate);
+                  onClose();
+                }}
+                className="w-full py-3.5 rounded-2xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-bold text-sm"
+              >
+                {tr.save}
+              </button>
+            </>
+          )}
+
+          {/* 9. PERSONAL INFO */}
+          {modal === 'personal' && (
+            <>
+              <div className="grid grid-cols-2 gap-2">
+                {(['male', 'female'] as Gender[]).map((g) => (
+                  <button
+                    key={g}
+                    type="button"
+                    onClick={() => setPersonalDraft({ ...personalDraft, gender: g })}
+                    className={`py-2.5 rounded-xl border font-bold text-sm ${
+                      personalDraft.gender === g
+                        ? 'border-neutral-900 dark:border-white bg-neutral-100 dark:bg-neutral-800'
+                        : 'border-neutral-200 dark:border-neutral-700'
+                    }`}
+                  >
+                    {g === 'male' ? (isTr ? 'Erkek' : 'Male') : isTr ? 'Kadın' : 'Female'}
+                  </button>
+                ))}
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs text-neutral-400">{isTr ? 'Yaş' : 'Age'}</label>
+                  <input
+                    type="number"
+                    value={personalDraft.age}
+                    onChange={(e) => setPersonalDraft({ ...personalDraft, age: Number(e.target.value) })}
+                    className="w-full mt-1 px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs text-neutral-400">{isTr ? 'Boy (cm)' : 'Height (cm)'}</label>
+                  <input
+                    type="number"
+                    value={personalDraft.heightCm}
+                    onChange={(e) =>
+                      setPersonalDraft({ ...personalDraft, heightCm: Number(e.target.value) })
+                    }
+                    className="w-full mt-1 px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="text-xs text-neutral-400">{isTr ? 'Aktivite Seviyesi' : 'Activity'}</label>
+                <select
+                  value={personalDraft.activityLevel}
+                  onChange={(e) =>
+                    setPersonalDraft({
+                      ...personalDraft,
+                      activityLevel: e.target.value as ActivityLevel,
+                    })
+                  }
+                  className="w-full mt-1 px-3 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-sm"
+                >
+                  <option value="sedentary">{isTr ? 'Hareketsiz' : 'Sedentary'}</option>
+                  <option value="light">{isTr ? 'Az Hareketli' : 'Light'}</option>
+                  <option value="moderate">{isTr ? 'Orta Hareketli' : 'Moderate'}</option>
+                  <option value="very">{isTr ? 'Çok Hareketli' : 'Very Active'}</option>
+                  <option value="extreme">{isTr ? 'Aşırı Hareketli' : 'Extreme'}</option>
+                </select>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  onUpdateProfile(personalDraft, true);
+                  onClose();
+                }}
+                className="w-full py-3.5 rounded-2xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-bold text-sm"
+              >
+                {tr.save}
+              </button>
+            </>
+          )}
+
+          {/* 10. NUTRITION GOALS */}
+          {modal === 'nutrition' && (
+            <>
+              <div className="grid grid-cols-2 gap-3 text-sm">
+                <div>
+                  <label className="text-xs text-neutral-400">{isTr ? 'Kalori (kcal)' : 'Calories'}</label>
+                  <input
+                    type="number"
+                    value={goalsDraft.calories}
+                    onChange={(e) => setGoalsDraft({ ...goalsDraft, calories: Number(e.target.value) })}
+                    className="w-full mt-1 px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs text-neutral-400">{isTr ? 'Su (Litre)' : 'Water (L)'}</label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    value={goalsDraft.waterLiters}
+                    onChange={(e) =>
+                      setGoalsDraft({ ...goalsDraft, waterLiters: Number(e.target.value) })
+                    }
+                    className="w-full mt-1 px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs text-neutral-400">Protein (g)</label>
+                  <input
+                    type="number"
+                    value={goalsDraft.proteinG}
+                    onChange={(e) => setGoalsDraft({ ...goalsDraft, proteinG: Number(e.target.value) })}
+                    className="w-full mt-1 px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs text-neutral-400">{isTr ? 'Karbonhidrat (g)' : 'Carbs (g)'}</label>
+                  <input
+                    type="number"
+                    value={goalsDraft.carbsG}
+                    onChange={(e) => setGoalsDraft({ ...goalsDraft, carbsG: Number(e.target.value) })}
+                    className="w-full mt-1 px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs text-neutral-400">{isTr ? 'Yağ (g)' : 'Fat (g)'}</label>
+                  <input
+                    type="number"
+                    value={goalsDraft.fatG}
+                    onChange={(e) => setGoalsDraft({ ...goalsDraft, fatG: Number(e.target.value) })}
+                    className="w-full mt-1 px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 font-bold"
+                  />
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onRecalcGoals();
+                    onClose();
+                  }}
+                  className="flex-1 py-3 rounded-2xl bg-neutral-100 dark:bg-neutral-800 text-xs font-bold"
+                >
+                  {isTr ? 'Otomatik Hesapla' : 'Auto Calculate'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onUpdateGoals({ ...goalsDraft, customOverride: true });
+                    onClose();
+                  }}
+                  className="flex-1 py-3 rounded-2xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-bold"
+                >
+                  {tr.save}
+                </button>
+              </div>
+            </>
+          )}
+
+          {/* 11. WEIGHT GOAL */}
+          {modal === 'weightGoal' && (
+            <>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs text-neutral-400">{isTr ? 'Güncel Kilo (kg)' : 'Current (kg)'}</label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    value={weightGoalDraft.currentWeightKg}
+                    onChange={(e) =>
+                      setWeightGoalDraft({
+                        ...weightGoalDraft,
+                        currentWeightKg: Number(e.target.value),
+                      })
+                    }
+                    className="w-full mt-1 px-3 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs text-neutral-400">{isTr ? 'Hedef Kilo (kg)' : 'Target (kg)'}</label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    value={weightGoalDraft.targetWeightKg}
+                    onChange={(e) =>
+                      setWeightGoalDraft({
+                        ...weightGoalDraft,
+                        targetWeightKg: Number(e.target.value),
+                      })
+                    }
+                    className="w-full mt-1 px-3 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 font-bold"
+                  />
+                </div>
+              </div>
+              <div>
+                <div className="flex justify-between text-xs font-bold mb-1">
+                  <span>{isTr ? 'Haftalık Hedef Hız' : 'Weekly Pace'}</span>
+                  <span>{weightGoalDraft.weeklyPaceKg} kg/hf</span>
+                </div>
+                <input
+                  type="range"
+                  min={0.1}
+                  max={1.5}
+                  step={0.1}
+                  value={weightGoalDraft.weeklyPaceKg}
+                  onChange={(e) =>
+                    setWeightGoalDraft({
+                      ...weightGoalDraft,
+                      weeklyPaceKg: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-emerald-500"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  onUpdateProfile(weightGoalDraft, true);
+                  onClose();
+                }}
+                className="w-full py-3.5 rounded-2xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-bold text-sm"
+              >
+                {tr.save}
+              </button>
+            </>
+          )}
+
+          {/* 12. WEIGHT HISTORY */}
+          {modal === 'weightHistory' && (
+            <div className="space-y-2">
+              {weightHistory.length === 0 ? (
+                <div className="text-center text-sm text-neutral-400 py-8">
+                  {tr.noDataYet}
+                </div>
+              ) : (
+                [...weightHistory]
+                  .sort((a, b) => b.date.localeCompare(a.date))
+                  .map((w) => (
+                    <div
+                      key={w.id}
+                      className="rounded-2xl border border-neutral-200/80 dark:border-neutral-800 px-4 py-3 flex items-center justify-between"
+                    >
+                      <div>
+                        <div className="font-bold text-sm">
+                          {formatWeight(w.weightKg, settings.unitSystem)}
+                        </div>
+                        <div className="text-xs text-neutral-400">{w.date}</div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onRemoveWeight(w.id)}
+                        className="p-2 text-neutral-400 hover:text-rose-500"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))
+              )}
+            </div>
+          )}
+
+          {/* 13. ABOUT */}
+          {modal === 'about' && (
+            <div className="space-y-3 text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed">
+              <p>
+                <strong>Kilo</strong> — Gemini AI destekli kişisel kalori, makro, su ve kilo takip
+                uygulaması.
+              </p>
+              <p>
+                <strong>Bilimsel Kaynaklar:</strong> BMR hesaplamaları Mifflin-St Jeor denklemine,
+                BMI aralıkları Dünya Sağlık Örgütü (WHO) standartlarına ve egzersiz kalori yakımı
+                Compendium of Physical Activities MET değerlerine dayanmaktadır.
+              </p>
+              <p>
+                <strong>Gizlilik:</strong> Tüm profil verileriniz, öğün kayıtlarınız ve Gemini API
+                anahtarınız yalnızca tarayıcınızın yerel belleğinde (`localStorage`) saklanır;
+                üçüncü taraf bir sunucuya gönderilmez.
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

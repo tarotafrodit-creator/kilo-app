@@ -1,0 +1,203 @@
+import { useMemo, useState } from 'react';
+import { BarChart3, Home, Plus, Settings } from 'lucide-react';
+import { MainTab } from './types';
+import { useAppState } from './store/useAppState';
+import { t } from './i18n/translations';
+import { computeStreak, getTodayKey } from './utils/calculations';
+import { OnboardingWizard } from './components/OnboardingWizard';
+import { HomeView } from './components/HomeView';
+import { ProgressView } from './components/ProgressView';
+import { SettingsView } from './components/SettingsView';
+import { FloatingActionMenu, QuickActionType } from './components/FloatingActionMenu';
+import { ActionModals, ActiveModalType } from './components/ActionModals';
+
+export function App() {
+  const {
+    state,
+    updateProfile,
+    completeOnboarding,
+    updateGoals,
+    recalculateGoalsFromProfile,
+    updateSettings,
+    addEntry,
+    removeEntry,
+    addWater,
+    toggleSaveFood,
+    removeSavedFood,
+    addWeightEntry,
+    removeWeightEntry,
+    appendChatMessages,
+    clearChatMessages,
+    resetAllData,
+    importState,
+  } = useAppState();
+
+  const [activeTab, setActiveTab] = useState<MainTab>('home');
+  const [selectedDate, setSelectedDate] = useState<string>(getTodayKey());
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [activeModal, setActiveModal] = useState<ActiveModalType>(null);
+
+  const tr = t(state.settings.language);
+  const { streakCount } = useMemo(() => computeStreak(state.entries), [state.entries]);
+
+  if (!state.profile.onboardingCompleted) {
+    return (
+      <OnboardingWizard
+        initialProfile={state.profile}
+        unitSystem={state.settings.unitSystem}
+        language={state.settings.language}
+        onComplete={(finalProfile) => completeOnboarding(finalProfile)}
+      />
+    );
+  }
+
+  const handleSelectQuickAction = (action: QuickActionType) => {
+    setMenuOpen(false);
+    setActiveModal(action);
+  };
+
+  return (
+    <div className="min-h-screen w-full bg-neutral-100 dark:bg-neutral-950 flex items-center justify-center sm:p-4">
+      <div className="w-full max-w-[430px] h-screen sm:h-[844px] sm:max-h-[92vh] sm:rounded-[40px] bg-[#FAFAFB] dark:bg-[#0D0F12] text-neutral-900 dark:text-neutral-50 shadow-2xl sm:border border-neutral-200 dark:border-neutral-800 flex flex-col overflow-hidden relative">
+        {/* Main Scrollable Content */}
+        <main className="flex-1 overflow-y-auto no-scrollbar">
+          {activeTab === 'home' && (
+            <HomeView
+              selectedDate={selectedDate}
+              onSelectDate={setSelectedDate}
+              goals={state.goals}
+              entries={state.entries}
+              waterMl={state.waterByDate[selectedDate] || 0}
+              streakCount={streakCount}
+              savedFoods={state.savedFoods}
+              language={state.settings.language}
+              onAddWater={(delta) => addWater(selectedDate, delta)}
+              onRemoveEntry={removeEntry}
+              onToggleSaveFood={toggleSaveFood}
+              onOpenPhotoAnalysis={() => setActiveModal('photo')}
+            />
+          )}
+
+          {activeTab === 'progress' && (
+            <ProgressView
+              profile={state.profile}
+              entries={state.entries}
+              weightHistory={state.weightHistory}
+              unitSystem={state.settings.unitSystem}
+              language={state.settings.language}
+              onOpenAddWeight={() => setActiveModal('addWeight')}
+            />
+          )}
+
+          {activeTab === 'settings' && (
+            <SettingsView
+              state={state}
+              onUpdateProfile={updateProfile}
+              onUpdateGoals={updateGoals}
+              onRecalcGoals={recalculateGoalsFromProfile}
+              onUpdateSettings={updateSettings}
+              onRemoveWeightEntry={removeWeightEntry}
+              onResetAll={resetAllData}
+              onImportState={importState}
+              onOpenModal={(m) => setActiveModal(m)}
+            />
+          )}
+        </main>
+
+        {/* Floating Action Menu Overlay */}
+        <FloatingActionMenu
+          open={menuOpen}
+          language={state.settings.language}
+          onClose={() => setMenuOpen(false)}
+          onSelect={handleSelectQuickAction}
+        />
+
+        {/* Bottom Navigation Bar + Floating + Button */}
+        <nav className="absolute bottom-0 inset-x-0 z-40 bg-white/90 dark:bg-[#14171D]/90 backdrop-blur-md border-t border-neutral-200/80 dark:border-neutral-800 px-3 pt-2 pb-5 flex items-center">
+          <div className="flex-1 grid grid-cols-3 pr-16">
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                setActiveTab('home');
+              }}
+              className={`flex flex-col items-center gap-1 py-1 transition ${
+                activeTab === 'home'
+                  ? 'text-neutral-900 dark:text-white'
+                  : 'text-neutral-400 hover:text-neutral-600'
+              }`}
+            >
+              <Home className={`w-5 h-5 ${activeTab === 'home' ? 'stroke-[2.5]' : ''}`} />
+              <span className="text-[11px] font-bold">{tr.home}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                setActiveTab('progress');
+              }}
+              className={`flex flex-col items-center gap-1 py-1 transition ${
+                activeTab === 'progress'
+                  ? 'text-neutral-900 dark:text-white'
+                  : 'text-neutral-400 hover:text-neutral-600'
+              }`}
+            >
+              <BarChart3 className={`w-5 h-5 ${activeTab === 'progress' ? 'stroke-[2.5]' : ''}`} />
+              <span className="text-[11px] font-bold">{tr.progress}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                setActiveTab('settings');
+              }}
+              className={`flex flex-col items-center gap-1 py-1 transition ${
+                activeTab === 'settings'
+                  ? 'text-neutral-900 dark:text-white'
+                  : 'text-neutral-400 hover:text-neutral-600'
+              }`}
+            >
+              <Settings className={`w-5 h-5 ${activeTab === 'settings' ? 'stroke-[2.5]' : ''}`} />
+              <span className="text-[11px] font-bold">{tr.settings}</span>
+            </button>
+          </div>
+
+          {/* Floating Black Circular + Button */}
+          <button
+            type="button"
+            onClick={() => setMenuOpen((v) => !v)}
+            className="absolute right-4 -top-5 w-14 h-14 rounded-full bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 shadow-xl flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
+            aria-label="Hızlı Ekle"
+          >
+            <Plus
+              className={`w-7 h-7 transition-transform duration-200 ${
+                menuOpen ? 'rotate-45' : ''
+              }`}
+            />
+          </button>
+        </nav>
+
+        {/* Modals & Drawers */}
+        <ActionModals
+          modal={activeModal}
+          state={state}
+          selectedDate={selectedDate}
+          onClose={() => setActiveModal(null)}
+          onAddEntry={addEntry}
+          onAddWeight={addWeightEntry}
+          onRemoveWeight={removeWeightEntry}
+          onRemoveSavedFood={removeSavedFood}
+          onAppendChat={appendChatMessages}
+          onClearChat={clearChatMessages}
+          onUpdateProfile={updateProfile}
+          onUpdateGoals={updateGoals}
+          onRecalcGoals={recalculateGoalsFromProfile}
+        />
+      </div>
+    </div>
+  );
+}
+
+export default App;
