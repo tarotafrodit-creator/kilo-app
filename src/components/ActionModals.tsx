@@ -117,6 +117,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
 
   // Photo analysis state
   const photoInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
   const [photoPreview, setPhotoPreview] = useState<string>('');
   const [photoBase64, setPhotoBase64] = useState<string>('');
   const [photoMime, setPhotoMime] = useState<string>('image/jpeg');
@@ -404,27 +405,47 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                 ref={photoInputRef}
                 type="file"
                 accept="image/*"
+                className="hidden"
+                onChange={handlePhotoSelect}
+              />
+              <input
+                ref={cameraInputRef}
+                type="file"
+                accept="image/*"
                 capture="environment"
                 className="hidden"
                 onChange={handlePhotoSelect}
               />
 
               {!photoPreview ? (
-                <button
-                  type="button"
-                  onClick={() => photoInputRef.current?.click()}
-                  className="w-full py-12 rounded-3xl border-2 border-dashed border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900/50 flex flex-col items-center justify-center gap-3 hover:border-emerald-500 transition"
-                >
-                  <div className="w-16 h-16 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 flex items-center justify-center">
-                    <Camera className="w-8 h-8" />
-                  </div>
-                  <div className="text-sm font-bold">
-                    {isTr ? 'Yemek fotoğrafı seç veya çek' : 'Choose or capture a meal photo'}
-                  </div>
-                  <div className="text-xs text-neutral-400">
-                    {isTr ? 'Gemini Vision kaloriyi ve makroları otomatik çıkarır' : 'Gemini Vision estimates calories & macros'}
-                  </div>
-                </button>
+                <div className="space-y-3">
+                  <button
+                    type="button"
+                    onClick={() => photoInputRef.current?.click()}
+                    className="w-full py-10 rounded-3xl border-2 border-dashed border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900/50 flex flex-col items-center justify-center gap-3 hover:border-emerald-500 transition"
+                  >
+                    <div className="w-16 h-16 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 flex items-center justify-center">
+                      <ImagePlus className="w-8 h-8" />
+                    </div>
+                    <div className="text-sm font-bold">
+                      {isTr ? 'Galeriden Fotoğraf Seç' : 'Choose Photo from Library'}
+                    </div>
+                    <div className="text-xs text-neutral-400">
+                      {isTr
+                        ? 'Gemini Vision kaloriyi ve makroları otomatik çıkarır'
+                        : 'Gemini Vision estimates calories & macros'}
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => cameraInputRef.current?.click()}
+                    className="w-full py-3.5 rounded-2xl bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 font-bold text-sm flex items-center justify-center gap-2 transition"
+                  >
+                    <Camera className="w-4 h-4" />
+                    <span>{isTr ? 'Kamera ile Çek' : 'Take Photo with Camera'}</span>
+                  </button>
+                </div>
               ) : (
                 <div className="space-y-3">
                   <div className="relative rounded-3xl overflow-hidden border border-neutral-200 dark:border-neutral-800">
