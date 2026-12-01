@@ -51,6 +51,24 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ language, onContinueGues
     }
   };
 
+  const handleGoogleLogin = async () => {
+    if (!supabase) return;
+    setError('');
+    setLoading(true);
+    try {
+      const { error: err } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: window.location.origin,
+        },
+      });
+      if (err) throw err;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Google giriş hatası');
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen w-full bg-neutral-100 dark:bg-neutral-950 flex items-center justify-center sm:p-4">
       <div className="w-full max-w-[430px] min-h-screen sm:min-h-[844px] sm:rounded-[40px] bg-white dark:bg-[#0D0F12] text-neutral-900 dark:text-neutral-50 shadow-2xl sm:border border-neutral-200 dark:border-neutral-800 flex flex-col justify-between p-6">
@@ -171,6 +189,29 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ language, onContinueGues
               </span>
             </button>
           </form>
+
+          <div className="flex items-center gap-3 my-4">
+            <div className="h-px flex-1 bg-neutral-200 dark:bg-neutral-800" />
+            <span className="text-[11px] font-semibold text-neutral-400">
+              {isTr ? 'veya' : 'or'}
+            </span>
+            <div className="h-px flex-1 bg-neutral-200 dark:bg-neutral-800" />
+          </div>
+
+          <button
+            type="button"
+            onClick={handleGoogleLogin}
+            disabled={loading}
+            className="w-full py-3.5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 font-bold text-sm flex items-center justify-center gap-2.5 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition disabled:opacity-50"
+          >
+            <svg className="w-4 h-4" viewBox="0 0 24 24">
+              <path
+                fill="#EA4335"
+                d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.5 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.8 9.1-9.2 0-.6-.1-1.1-.2-1.6H12z"
+              />
+            </svg>
+            <span>{isTr ? 'Google ile Devam Et' : 'Continue with Google'}</span>
+          </button>
         </div>
 
         <div className="pt-6 space-y-3">
