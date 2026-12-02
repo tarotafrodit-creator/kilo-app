@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   Bookmark,
   Camera,
@@ -44,8 +44,25 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onOpenPhotoAnalysis,
 }) => {
   const [heroPage, setHeroPage] = useState<0 | 1>(0);
+  const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
   const tr = t(language);
   const isTr = language === 'tr';
+
+  const handleSwipeStart = (x: number, y: number) => {
+    swipeStartRef.current = { x, y };
+  };
+
+  const handleSwipeEnd = (x: number, y: number) => {
+    if (!swipeStartRef.current) return;
+    const dx = x - swipeStartRef.current.x;
+    const dy = y - swipeStartRef.current.y;
+    swipeStartRef.current = null;
+    // Trigger page flip only on predominantly horizontal swipes > 36px
+    if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) setHeroPage(1);
+      else setHeroPage(0);
+    }
+  };
 
   // Last 7 days ending today
   const weekDays = useMemo(() => {
@@ -191,10 +208,26 @@ export const HomeView: React.FC<HomeViewProps> = ({
         })}
       </div>
 
-      {/* Hero Stats Carousel (2 Pages) */}
-      <div>
-        {heroPage === 0 ? (
-          <div className="space-y-3 animate-fade-in">
+      {/* Hero Stats Carousel (2 Pages — swipeable left/right) */}
+      <div
+        className="overflow-hidden touch-pan-y select-none cursor-grab active:cursor-grabbing"
+        onTouchStart={(e) => {
+          const t0 = e.touches[0];
+          if (t0) handleSwipeStart(t0.clientX, t0.clientY);
+        }}
+        onTouchEnd={(e) => {
+          const t0 = e.changedTouches[0];
+          if (t0) handleSwipeEnd(t0.clientX, t0.clientY);
+        }}
+        onMouseDown={(e) => handleSwipeStart(e.clientX, e.clientY)}
+        onMouseUp={(e) => handleSwipeEnd(e.clientX, e.clientY)}
+      >
+        <div
+          className="flex w-[200%] transition-transform duration-300 ease-out"
+          style={{ transform: `translateX(-${heroPage * 50}%)` }}
+        >
+          {/* Page 1: Calories + Macros */}
+          <div className="w-1/2 pr-1 space-y-3">
             {/* Main Remaining Calories Card */}
             <div className="rounded-3xl bg-white dark:bg-[#161920] border border-neutral-200/80 dark:border-neutral-800 p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] flex items-center justify-between">
               <div>
@@ -319,9 +352,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
               </div>
             </div>
           </div>
-        ) : (
-          /* Page 2: Water Tracking + Daily Summary */
-          <div className="space-y-3 animate-fade-in">
+
+          {/* Page 2: Water Tracking + Daily Summary */}
+          <div className="w-1/2 pl-1 space-y-3">
             <div className="rounded-3xl bg-white dark:bg-[#161920] border border-neutral-200/80 dark:border-neutral-800 p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2.5">
@@ -391,7 +424,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               </div>
             </div>
           </div>
-        )}
+        </div>
 
         {/* Carousel Pagination Dots */}
         <div className="flex items-center justify-center gap-2 mt-3.5">
@@ -402,7 +435,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               onClick={() => setHeroPage(idx as 0 | 1)}
               className={`h-2 rounded-full transition-all ${
                 heroPage === idx
-                  ? 'w-2 bg-neutral-900 dark:bg-white'
+                  ? 'w-5 bg-neutral-900 dark:bg-white'
                   : 'w-2 bg-neutral-300 dark:bg-neutral-700'
               }`}
               aria-label={`Page ${idx + 1}`}
