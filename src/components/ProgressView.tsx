@@ -10,7 +10,9 @@ import {
 import { t } from '../i18n/translations';
 import {
   calculateBMI,
+  calculateNutritionGoals,
   computeStreak,
+  estimateGoalTimeline,
   formatDateKey,
   formatWeight,
   getBMICategory,
@@ -49,6 +51,17 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
     [profile.currentWeightKg, profile.heightCm]
   );
   const bmiInfo = useMemo(() => getBMICategory(bmi, language), [bmi, language]);
+  const goalTimeline = useMemo(() => {
+    const goals = calculateNutritionGoals(profile);
+    const actualDeficit = Math.max(0, goals.tdee - goals.calories);
+    return estimateGoalTimeline(
+      profile.currentWeightKg,
+      profile.targetWeightKg,
+      profile.weeklyPaceKg,
+      language,
+      profile.useSafeDeficitCap && actualDeficit > 0 ? actualDeficit : undefined
+    );
+  }, [profile, language]);
 
   // BMI bar marker percent (15 to 38 range mapped 0..100%)
   const bmiMarkerPct = Math.min(97, Math.max(3, ((bmi - 15) / (38 - 15)) * 100));
@@ -188,7 +201,14 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
               {formatWeight(profile.currentWeightKg, unitSystem)}
             </div>
             <div className="text-xs text-neutral-500 mt-0.5 pb-3 border-b border-neutral-100 dark:border-neutral-800">
-              {tr.target} {formatWeight(profile.targetWeightKg, unitSystem)}
+              <div>
+                {tr.target} {formatWeight(profile.targetWeightKg, unitSystem)}
+              </div>
+              {goalTimeline.weeks > 0 && (
+                <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">
+                  📅 {goalTimeline.weeks} {isTr ? 'hf' : 'wks'} · {goalTimeline.targetDateLabel}
+                </div>
+              )}
             </div>
           </div>
 

@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Camera,
   Dumbbell,
@@ -29,7 +29,12 @@ import {
   sendNutritionChat,
 } from '../services/gemini';
 import { t } from '../i18n/translations';
-import { formatWeight, getTodayKey } from '../utils/calculations';
+import {
+  calculateNutritionGoals,
+  estimateGoalTimeline,
+  formatWeight,
+  getTodayKey,
+} from '../utils/calculations';
 
 export type ActiveModalType =
   | null
@@ -176,6 +181,67 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
     weeklyPaceKg: profile.weeklyPaceKg,
     useSafeDeficitCap: Boolean(profile.useSafeDeficitCap),
   });
+
+  useEffect(() => {
+    if (modal === 'weightGoal') {
+      setWeightGoalDraft({
+        currentWeightKg: profile.currentWeightKg,
+        targetWeightKg: profile.targetWeightKg,
+        weeklyPaceKg: profile.weeklyPaceKg,
+        useSafeDeficitCap: Boolean(profile.useSafeDeficitCap),
+      });
+    } else if (modal === 'personal') {
+      setPersonalDraft({
+        gender: profile.gender,
+        age: profile.age,
+        heightCm: profile.heightCm,
+        activityLevel: profile.activityLevel,
+      });
+    } else if (modal === 'nutrition') {
+      setGoalsDraft({
+        calories: goals.calories,
+        proteinG: goals.proteinG,
+        carbsG: goals.carbsG,
+        fatG: goals.fatG,
+        waterLiters: goals.waterLiters,
+      });
+    }
+  }, [modal, profile, goals]);
+
+  const weightGoalPreview = useMemo(() => {
+    const previewGoals = calculateNutritionGoals({
+      ...profile,
+      currentWeightKg: weightGoalDraft.currentWeightKg,
+      targetWeightKg: weightGoalDraft.targetWeightKg,
+      weeklyPaceKg: weightGoalDraft.weeklyPaceKg,
+      useSafeDeficitCap: weightGoalDraft.useSafeDeficitCap,
+    });
+    const actualDeficit = Math.max(0, previewGoals.tdee - previewGoals.calories);
+    const tl = estimateGoalTimeline(
+      weightGoalDraft.currentWeightKg,
+      weightGoalDraft.targetWeightKg,
+      weightGoalDraft.weeklyPaceKg,
+      settings.language,
+      weightGoalDraft.useSafeDeficitCap && actualDeficit > 0 ? actualDeficit : undefined
+    );
+    const exactDate = new Date();
+    exactDate.setDate(exactDate.getDate() + tl.weeks * 7);
+    const exactDateStr =
+      tl.weeks === 0
+        ? isTr
+          ? 'Bugün'
+          : 'Today'
+        : exactDate.toLocaleDateString(isTr ? 'tr-TR' : 'en-US', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+          });
+    return {
+      calories: previewGoals.calories,
+      weeks: tl.weeks,
+      exactDateStr,
+    };
+  }, [profile, weightGoalDraft, settings.language, isTr]);
 
   const filteredDb = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -1360,6 +1426,35 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                   <span className="w-4 h-4 rounded-full bg-white shadow-sm" />
                 </span>
               </button>
+
+              <div className="rounded-2xl bg-emerald-50/80 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/25 p-3.5 space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-neutral-500 dark:text-neutral-400">
+                    {isTr ? 'Tahmini Süre' : 'Estimated Duration'}
+                  </span>
+                  <span className="font-extrabold text-emerald-700 dark:text-emerald-300">
+                    {weightGoalPreview.weeks === 0
+                      ? isTr
+                        ? 'Hedeftesin'
+                        : 'At goal'
+                      : `${weightGoalPreview.weeks} ${isTr ? 'hafta' : 'weeks'}`}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-neutral-500 dark:text-neutral-400">
+                    {isTr ? 'Tahmini Ulaşma Tarihi' : 'Estimated Goal Date'}
+                  </span>
+                  <span className="font-extrabold text-neutral-900 dark:text-white">
+                    📅 {weightGoalPreview.exactDateStr}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-neutral-500 dark:text-neutral-400">
+                    {isTr ? 'Günlük Kalori Hedefi' : 'Daily Calorie Target'}
+                  </span>
+                  <span className="font-extrabold">{weightGoalPreview.calories} kcal</span>
+                </div>
+              </div>
 
               <button
                 type="button"
