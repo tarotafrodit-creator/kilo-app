@@ -81,11 +81,16 @@ function loadState(): AppState {
     if (!raw) return createInitialState();
     const parsed = JSON.parse(raw) as Partial<AppState>;
     const initial = createInitialState();
+    const mergedProfile = { ...initial.profile, ...(parsed.profile || {}) };
+    const parsedGoals = { ...initial.goals, ...(parsed.goals || {}) };
+    const syncedGoals = parsedGoals.customOverride
+      ? parsedGoals
+      : calculateNutritionGoals(mergedProfile);
     return {
       ...initial,
       ...parsed,
-      profile: { ...initial.profile, ...(parsed.profile || {}) },
-      goals: { ...initial.goals, ...(parsed.goals || {}) },
+      profile: mergedProfile,
+      goals: syncedGoals,
       settings: { ...initial.settings, ...(parsed.settings || {}) },
       entries: Array.isArray(parsed.entries) ? parsed.entries : initial.entries,
       waterByDate: parsed.waterByDate || initial.waterByDate,

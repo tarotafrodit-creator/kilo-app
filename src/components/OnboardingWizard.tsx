@@ -61,9 +61,10 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
         profile.currentWeightKg,
         profile.targetWeightKg,
         profile.weeklyPaceKg,
-        language
+        language,
+        Math.abs(goals.tdee - goals.calories)
       ),
-    [profile.currentWeightKg, profile.targetWeightKg, profile.weeklyPaceKg, language]
+    [profile.currentWeightKg, profile.targetWeightKg, profile.weeklyPaceKg, language, goals]
   );
 
   // Loading simulation on step 7

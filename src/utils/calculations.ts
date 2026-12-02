@@ -63,6 +63,8 @@ export function getBMICategory(bmi: number, lang: Language): {
   };
 }
 
+const KCAL_PER_KG = 7700;
+
 export function calculateNutritionGoals(profile: UserProfile): NutritionGoals {
   const bmr = calculateBMR(profile.currentWeightKg, profile.heightCm, profile.age, profile.gender);
   const tdee = Math.round(bmr * ACTIVITY_MULTIPLIERS[profile.activityLevel]);
@@ -73,12 +75,15 @@ export function calculateNutritionGoals(profile: UserProfile): NutritionGoals {
   else if (profile.targetWeightKg > profile.currentWeightKg) effectiveGoal = 'gain';
   else effectiveGoal = 'maintain';
 
-  // Daily delta based on weekly pace (0.5 kg/week => 250-550 kcal deficit; balanced for sustainability)
-  const rawDailyDelta = Math.round((profile.weeklyPaceKg * 500));
+  // 1 kg body weight ≈ 7,700 kcal => 1,100 kcal/day per 1 kg/week
+  const rawDailyDelta = Math.round((profile.weeklyPaceKg * KCAL_PER_KG) / 7);
   let targetCalories = tdee;
   if (effectiveGoal === 'lose') {
     const minCalories = profile.gender === 'male' ? 1500 : 1200;
-    targetCalories = Math.max(minCalories, tdee - rawDailyDelta);
+    // Cap daily deficit at 30% of TDEE for sustainable, muscle-sparing fat loss
+    const maxSafeDeficit = Math.round(tdee * 0.3);
+    const appliedDeficit = Math.min(rawDailyDelta, maxSafeDeficit);
+    targetCalories = Math.max(minCalories, tdee - appliedDeficit);
   } else if (effectiveGoal === 'gain') {
     targetCalories = tdee + Math.min(600, rawDailyDelta);
   }
@@ -109,16 +114,19 @@ export function estimateGoalTimeline(
   currentWeightKg: number,
   targetWeightKg: number,
   weeklyPaceKg: number,
-  lang: Language
+  lang: Language,
+  actualDailyDelta?: number
 ): { weeks: number; targetDateLabel: string } {
   const diff = Math.abs(currentWeightKg - targetWeightKg);
-  if (diff < 0.1 || weeklyPaceKg <= 0) {
+  const effectiveWeeklyPace =
+    actualDailyDelta && actualDailyDelta > 0 ? (actualDailyDelta * 7) / KCAL_PER_KG : weeklyPaceKg;
+  if (diff < 0.1 || effectiveWeeklyPace <= 0) {
     return {
       weeks: 0,
       targetDateLabel: lang === 'tr' ? 'Bugün' : 'Today',
     };
   }
-  const weeks = Math.max(1, Math.ceil(diff / weeklyPaceKg));
+  const weeks = Math.max(1, Math.ceil(diff / effectiveWeeklyPace));
   const targetDate = new Date();
   targetDate.setDate(targetDate.getDate() + weeks * 7);
   const formatted = targetDate.toLocaleDateString(lang === 'tr' ? 'tr-TR' : 'en-US', {
