@@ -79,13 +79,17 @@ export function calculateNutritionGoals(profile: UserProfile): NutritionGoals {
   const rawDailyDelta = Math.round((profile.weeklyPaceKg * KCAL_PER_KG) / 7);
   let targetCalories = tdee;
   if (effectiveGoal === 'lose') {
-    const minCalories = profile.gender === 'male' ? 1500 : 1200;
-    // Cap daily deficit at 30% of TDEE for sustainable, muscle-sparing fat loss
-    const maxSafeDeficit = Math.round(tdee * 0.3);
-    const appliedDeficit = Math.min(rawDailyDelta, maxSafeDeficit);
-    targetCalories = Math.max(minCalories, tdee - appliedDeficit);
+    if (profile.useSafeDeficitCap) {
+      const minCalories = profile.gender === 'male' ? 1500 : 1200;
+      const maxSafeDeficit = Math.round(tdee * 0.3);
+      const appliedDeficit = Math.min(rawDailyDelta, maxSafeDeficit);
+      targetCalories = Math.max(minCalories, tdee - appliedDeficit);
+    } else {
+      // Respect user's exact selected pace without imposing the 30% cap
+      targetCalories = Math.max(1000, tdee - rawDailyDelta);
+    }
   } else if (effectiveGoal === 'gain') {
-    targetCalories = tdee + Math.min(600, rawDailyDelta);
+    targetCalories = tdee + rawDailyDelta;
   }
 
   // 30% Protein / 40% Carbs / 30% Fat macro split
@@ -114,16 +118,19 @@ export function estimateGoalTimeline(
   currentWeightKg: number,
   targetWeightKg: number,
   weeklyPaceKg: number,
-  lang: Language
+  lang: Language,
+  actualDailyDelta?: number
 ): { weeks: number; targetDateLabel: string } {
   const diff = Math.abs(currentWeightKg - targetWeightKg);
-  if (diff < 0.1 || weeklyPaceKg <= 0) {
+  const effectiveWeeklyPace =
+    actualDailyDelta && actualDailyDelta > 0 ? (actualDailyDelta * 7) / KCAL_PER_KG : weeklyPaceKg;
+  if (diff < 0.1 || effectiveWeeklyPace <= 0) {
     return {
       weeks: 0,
       targetDateLabel: lang === 'tr' ? 'Bugün' : 'Today',
     };
   }
-  const weeks = Math.max(1, Math.ceil(diff / weeklyPaceKg));
+  const weeks = Math.max(1, Math.ceil(diff / effectiveWeeklyPace));
   const targetDate = new Date();
   targetDate.setDate(targetDate.getDate() + weeks * 7);
   const formatted = targetDate.toLocaleDateString(lang === 'tr' ? 'tr-TR' : 'en-US', {

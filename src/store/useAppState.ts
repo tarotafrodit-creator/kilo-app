@@ -23,6 +23,7 @@ const DEFAULT_PROFILE: UserProfile = {
   goalType: 'lose',
   activityLevel: 'light',
   weeklyPaceKg: 0.5,
+  useSafeDeficitCap: false,
   notificationsEnabled: false,
   onboardingCompleted: false,
 };

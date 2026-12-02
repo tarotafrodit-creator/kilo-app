@@ -17,6 +17,7 @@ export interface UserProfile {
   goalType: GoalType;
   activityLevel: ActivityLevel;
   weeklyPaceKg: number; // e.g., 0.1 to 1.5
+  useSafeDeficitCap?: boolean;
   notificationsEnabled: boolean;
   onboardingCompleted: boolean;
 }

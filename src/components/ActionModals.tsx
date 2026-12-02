@@ -174,6 +174,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
     currentWeightKg: profile.currentWeightKg,
     targetWeightKg: profile.targetWeightKg,
     weeklyPaceKg: profile.weeklyPaceKg,
+    useSafeDeficitCap: Boolean(profile.useSafeDeficitCap),
   });
 
   const filteredDb = useMemo(() => {
@@ -1322,6 +1323,44 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                   className="w-full accent-emerald-500"
                 />
               </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  setWeightGoalDraft((d) => ({
+                    ...d,
+                    useSafeDeficitCap: !d.useSafeDeficitCap,
+                  }))
+                }
+                className={`w-full text-left rounded-2xl border p-3 transition flex items-center justify-between gap-2 ${
+                  weightGoalDraft.useSafeDeficitCap
+                    ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-300 dark:border-emerald-500/40'
+                    : 'bg-neutral-50 dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800'
+                }`}
+              >
+                <div>
+                  <div className="text-xs font-bold">
+                    {isTr
+                      ? '🛡️ Sağlıklı %30 Açık Sınırını Uygula'
+                      : '🛡️ Apply Safe 30% Deficit Cap'}
+                  </div>
+                  <div className="text-[11px] text-neutral-400 mt-0.5">
+                    {isTr
+                      ? 'Açık kalırsa günlük açık TDEE %30 ile sınırlanır'
+                      : 'Caps daily deficit at 30% of TDEE'}
+                  </div>
+                </div>
+                <span
+                  className={`w-9 h-5 rounded-full p-0.5 transition flex items-center shrink-0 ${
+                    weightGoalDraft.useSafeDeficitCap
+                      ? 'bg-emerald-500 justify-end'
+                      : 'bg-neutral-300 dark:bg-neutral-700 justify-start'
+                  }`}
+                >
+                  <span className="w-4 h-4 rounded-full bg-white shadow-sm" />
+                </span>
+              </button>
+
               <button
                 type="button"
                 onClick={() => {

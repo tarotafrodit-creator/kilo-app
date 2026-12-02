@@ -59,7 +59,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
     [profile.currentWeightKg, profile.heightCm]
   );
   const bmiInfo = useMemo(() => getBMICategory(bmi, language), [bmi, language]);
-  const timeline = useMemo(
+  const rawTimeline = useMemo(
     () =>
       estimateGoalTimeline(
         profile.currentWeightKg,
@@ -70,11 +70,30 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
     [profile.currentWeightKg, profile.targetWeightKg, profile.weeklyPaceKg, language]
   );
 
-  // Check if selected weekly pace exceeds the safe 30% TDEE food deficit cap
   const requestedDeficit = Math.round((profile.weeklyPaceKg * 7700) / 7);
   const actualDeficit = Math.max(0, goals.tdee - goals.calories);
-  const exerciseSupportKcal =
-    isLosing && requestedDeficit > actualDeficit ? requestedDeficit - actualDeficit : 0;
+  const exceedsSafeCap = isLosing && requestedDeficit > Math.round(goals.tdee * 0.3);
+
+  const timeline = useMemo(() => {
+    if (profile.useSafeDeficitCap && actualDeficit > 0) {
+      return estimateGoalTimeline(
+        profile.currentWeightKg,
+        profile.targetWeightKg,
+        profile.weeklyPaceKg,
+        language,
+        actualDeficit
+      );
+    }
+    return rawTimeline;
+  }, [
+    profile.useSafeDeficitCap,
+    profile.currentWeightKg,
+    profile.targetWeightKg,
+    profile.weeklyPaceKg,
+    language,
+    actualDeficit,
+    rawTimeline,
+  ]);
 
   const heightOptions = useMemo<WheelOption<number>[]>(() => {
     const opts: WheelOption<number>[] = [];
@@ -659,6 +678,46 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                   </div>
                 </div>
               </div>
+
+              {exceedsSafeCap && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setProfile((p) => ({ ...p, useSafeDeficitCap: !p.useSafeDeficitCap }))
+                  }
+                  className={`mt-4 w-full text-left rounded-2xl border p-3.5 transition ${
+                    profile.useSafeDeficitCap
+                      ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-300 dark:border-emerald-500/40'
+                      : 'bg-neutral-50 dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-xs font-bold text-neutral-800 dark:text-neutral-100">
+                      {isTr
+                        ? '🛡️ Sağlıklı %30 Açık Sınırını Uygula (İsteğe Bağlı)'
+                        : '🛡️ Apply Safe 30% Deficit Cap (Optional)'}
+                    </span>
+                    <span
+                      className={`w-10 h-6 rounded-full p-0.5 transition flex items-center shrink-0 ${
+                        profile.useSafeDeficitCap
+                          ? 'bg-emerald-500 justify-end'
+                          : 'bg-neutral-300 dark:bg-neutral-700 justify-start'
+                      }`}
+                    >
+                      <span className="w-5 h-5 rounded-full bg-white shadow-sm" />
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1.5 leading-relaxed">
+                    {profile.useSafeDeficitCap
+                      ? isTr
+                        ? `Sağlıklı sınır nedeniyle hedef ${rawTimeline.weeks} haftadan (${rawTimeline.targetDateLabel}) → ${timeline.weeks} haftaya (${timeline.targetDateLabel}) güncellendi.`
+                        : `Adjusted from ${rawTimeline.weeks} wks (${rawTimeline.targetDateLabel}) to ${timeline.weeks} wks (${timeline.targetDateLabel}).`
+                      : isTr
+                        ? `Seçtiğin ${profile.weeklyPaceKg} kg/hf hızı (%100 senin tercihin) uygulanıyor. İstersen açıp daha yumuşak bir açık seçebilirsin.`
+                        : `Your exact ${profile.weeklyPaceKg} kg/wk pace is active. Toggle on for a gentler 30% cap.`}
+                  </div>
+                </button>
+              )}
             </div>
           )}
 
@@ -880,12 +939,44 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                 </div>
               </div>
 
-              {exerciseSupportKcal > 50 && (
-                <div className="rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70 dark:border-amber-500/25 px-3.5 py-2.5 text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed">
-                  {isTr
-                    ? `💡 Sağlıklı %30 açık sınırı uygulandı (${goals.calories} kcal). Haftada ${profile.weeklyPaceKg} kg hızı yakalamak için günde ~${exerciseSupportKcal} kcal yürüyüş/egzersizle desteklemeniz önerilir.`
-                    : `💡 Safe 30% deficit cap applied (${goals.calories} kcal). Add ~${exerciseSupportKcal} kcal/day of walking or exercise to hit ${profile.weeklyPaceKg} kg/week.`}
-                </div>
+              {exceedsSafeCap && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setProfile((p) => ({ ...p, useSafeDeficitCap: !p.useSafeDeficitCap }))
+                  }
+                  className={`mb-4 w-full text-left rounded-2xl border px-3.5 py-3 transition ${
+                    profile.useSafeDeficitCap
+                      ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-300 dark:border-emerald-500/40'
+                      : 'bg-neutral-50 dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold">
+                      {isTr
+                        ? '🛡️ Sağlıklı %30 Açık Sınırını Uygula'
+                        : '🛡️ Apply Safe 30% Deficit Cap'}
+                    </span>
+                    <span
+                      className={`w-9 h-5 rounded-full p-0.5 transition flex items-center shrink-0 ${
+                        profile.useSafeDeficitCap
+                          ? 'bg-emerald-500 justify-end'
+                          : 'bg-neutral-300 dark:bg-neutral-700 justify-start'
+                      }`}
+                    >
+                      <span className="w-4 h-4 rounded-full bg-white shadow-sm" />
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1 leading-relaxed">
+                    {profile.useSafeDeficitCap
+                      ? isTr
+                        ? `Aktif: ${goals.calories} kcal ile süre ${rawTimeline.weeks} haftadan (${rawTimeline.targetDateLabel}) → ${timeline.weeks} haftaya (${timeline.targetDateLabel}) uzatıldı.`
+                        : `Active: ${goals.calories} kcal, timeline ${rawTimeline.weeks} wks → ${timeline.weeks} wks (${timeline.targetDateLabel}).`
+                      : isTr
+                        ? `Kapalı: Seçtiğin ${profile.weeklyPaceKg} kg/hf hızına göre ${goals.calories} kcal ve ${timeline.weeks} hafta uygulanıyor.`
+                        : `Off: Using your exact ${profile.weeklyPaceKg} kg/wk pace (${goals.calories} kcal, ${timeline.weeks} wks).`}
+                  </div>
+                </button>
               )}
             </div>
           )}
