@@ -37,7 +37,7 @@ function buildGeminiUrl(model: string): string {
 
 async function callGeminiRaw(
   _apiKey: string,
-  preferredModel: string,
+  _preferredModel: string,
   payload: Record<string, unknown>
 ): Promise<string> {
   if (!EMBEDDED_GEMINI_API_KEY.trim()) {
@@ -46,12 +46,7 @@ async function callGeminiRaw(
     );
   }
 
-  const candidates = Array.from(
-    new Set([
-      ...(preferredModel ? [preferredModel] : []),
-      ...MODEL_FALLBACK_CHAIN,
-    ])
-  );
+  const candidates = MODEL_FALLBACK_CHAIN;
 
   let lastError = 'Gemini API yanıt vermedi.';
 
