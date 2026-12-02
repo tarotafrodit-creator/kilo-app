@@ -27,6 +27,7 @@ import {
   formatWeight,
   getBMICategory,
 } from '../utils/calculations';
+import { WheelOption, WheelPicker } from './WheelPicker';
 
 interface OnboardingWizardProps {
   initialProfile: UserProfile;
@@ -66,6 +67,23 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
       ),
     [profile.currentWeightKg, profile.targetWeightKg, profile.weeklyPaceKg, language, goals]
   );
+
+  const heightOptions = useMemo<WheelOption<number>[]>(() => {
+    const opts: WheelOption<number>[] = [];
+    for (let cm = 130; cm <= 220; cm++) {
+      opts.push({ value: cm, label: formatHeight(cm, unitSystem) });
+    }
+    return opts;
+  }, [unitSystem]);
+
+  const weightOptions = useMemo<WheelOption<number>[]>(() => {
+    const opts: WheelOption<number>[] = [];
+    for (let kg10 = 350; kg10 <= 1800; kg10 += 5) {
+      const kg = kg10 / 10;
+      opts.push({ value: kg, label: formatWeight(kg, unitSystem) });
+    }
+    return opts;
+  }, [unitSystem]);
 
   // Loading simulation on step 7
   useEffect(() => {
@@ -356,85 +374,24 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                 {isTr ? 'Boyun ve kilon ne?' : 'What is your height & weight?'}
               </h1>
 
-              <div className="grid grid-cols-2 gap-4 mb-8">
+              <div className="grid grid-cols-2 gap-4 mb-6">
                 {/* Boy */}
                 <div className="flex flex-col items-center">
-                  <span className="text-sm font-bold mb-3">{isTr ? 'Boy' : 'Height'}</span>
-                  <div className="w-full flex flex-col items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setProfile((p) => ({ ...p, heightCm: Math.max(120, p.heightCm - 1) }))
-                      }
-                      className="text-sm text-neutral-400 py-1 hover:text-neutral-600"
-                    >
-                      {formatHeight(profile.heightCm - 1, unitSystem)}
-                    </button>
-                    <div className="w-full py-2.5 px-3 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-center font-bold text-lg">
-                      {formatHeight(profile.heightCm, unitSystem)}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setProfile((p) => ({ ...p, heightCm: Math.min(230, p.heightCm + 1) }))
-                      }
-                      className="text-sm text-neutral-400 py-1 hover:text-neutral-600"
-                    >
-                      {formatHeight(profile.heightCm + 1, unitSystem)}
-                    </button>
-                  </div>
-                  <input
-                    type="range"
-                    min={135}
-                    max={215}
+                  <span className="text-sm font-bold mb-2">{isTr ? 'Boy' : 'Height'}</span>
+                  <WheelPicker
+                    options={heightOptions}
                     value={profile.heightCm}
-                    onChange={(e) => setProfile((p) => ({ ...p, heightCm: Number(e.target.value) }))}
-                    className="w-full mt-2 accent-neutral-900 dark:accent-white"
+                    onChange={(cm) => setProfile((p) => ({ ...p, heightCm: cm }))}
                   />
                 </div>
 
                 {/* Kilo */}
                 <div className="flex flex-col items-center">
-                  <span className="text-sm font-bold mb-3">{isTr ? 'Kilo' : 'Weight'}</span>
-                  <div className="w-full flex flex-col items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setProfile((p) => ({
-                          ...p,
-                          currentWeightKg: Math.max(35, Number((p.currentWeightKg - 0.5).toFixed(1))),
-                        }))
-                      }
-                      className="text-sm text-neutral-400 py-1 hover:text-neutral-600"
-                    >
-                      {formatWeight(profile.currentWeightKg - 1, unitSystem)}
-                    </button>
-                    <div className="w-full py-2.5 px-3 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-center font-bold text-lg">
-                      {formatWeight(profile.currentWeightKg, unitSystem)}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setProfile((p) => ({
-                          ...p,
-                          currentWeightKg: Math.min(220, Number((p.currentWeightKg + 0.5).toFixed(1))),
-                        }))
-                      }
-                      className="text-sm text-neutral-400 py-1 hover:text-neutral-600"
-                    >
-                      {formatWeight(profile.currentWeightKg + 1, unitSystem)}
-                    </button>
-                  </div>
-                  <input
-                    type="range"
-                    min={40}
-                    max={170}
-                    step={0.5}
+                  <span className="text-sm font-bold mb-2">{isTr ? 'Kilo' : 'Weight'}</span>
+                  <WheelPicker
+                    options={weightOptions}
                     value={profile.currentWeightKg}
-                    onChange={(e) =>
-                      setProfile((p) => ({ ...p, currentWeightKg: Number(e.target.value) }))
-                    }
-                    className="w-full mt-2 accent-neutral-900 dark:accent-white"
+                    onChange={(kg) => setProfile((p) => ({ ...p, currentWeightKg: kg }))}
                   />
                 </div>
               </div>
@@ -444,51 +401,17 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                 <div className="text-base font-bold mb-1">
                   {isTr ? 'Hedef Kilon' : 'Target Weight'}
                 </div>
-                <div className="text-4xl font-extrabold tracking-tight my-3">
+                <div className="text-4xl font-extrabold tracking-tight my-2">
                   {formatWeight(profile.targetWeightKg, unitSystem)}
                 </div>
 
-                <div className="flex flex-col items-center gap-1 max-w-[280px] mx-auto">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setProfile((p) => ({
-                        ...p,
-                        targetWeightKg: Math.max(35, Number((p.targetWeightKg - 0.5).toFixed(1))),
-                      }))
-                    }
-                    className="text-sm text-neutral-400 py-0.5"
-                  >
-                    {formatWeight(profile.targetWeightKg - 0.5, unitSystem)}
-                  </button>
-                  <div className="w-full py-2 rounded-xl bg-neutral-100 dark:bg-neutral-800 font-semibold">
-                    {formatWeight(profile.targetWeightKg, unitSystem)}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setProfile((p) => ({
-                        ...p,
-                        targetWeightKg: Math.min(200, Number((p.targetWeightKg + 0.5).toFixed(1))),
-                      }))
-                    }
-                    className="text-sm text-neutral-400 py-0.5"
-                  >
-                    {formatWeight(profile.targetWeightKg + 0.5, unitSystem)}
-                  </button>
+                <div className="max-w-[260px] mx-auto">
+                  <WheelPicker
+                    options={weightOptions}
+                    value={profile.targetWeightKg}
+                    onChange={(kg) => setProfile((p) => ({ ...p, targetWeightKg: kg }))}
+                  />
                 </div>
-
-                <input
-                  type="range"
-                  min={40}
-                  max={160}
-                  step={0.5}
-                  value={profile.targetWeightKg}
-                  onChange={(e) =>
-                    setProfile((p) => ({ ...p, targetWeightKg: Number(e.target.value) }))
-                  }
-                  className="w-full max-w-[280px] mt-3 accent-neutral-900 dark:accent-white"
-                />
               </div>
 
               <div className="mt-auto bg-neutral-100 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700 rounded-2xl py-3 px-4 text-center text-sm font-medium text-neutral-700 dark:text-neutral-200">
