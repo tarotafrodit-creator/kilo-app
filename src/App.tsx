@@ -44,11 +44,43 @@ export function App() {
     () => localStorage.getItem('kilo_guest_mode') === '1'
   );
   const [authReady, setAuthReady] = useState<boolean>(!supabase);
+  const [cloudSynced, setCloudSynced] = useState<boolean>(false);
+  const [syncError, setSyncError] = useState<string | null>(null);
   const syncTimerRef = useRef<number | null>(null);
   const skipNextSyncRef = useRef<boolean>(false);
+  const loadedUserIdRef = useRef<string | null>(null);
+  const latestStateRef = useRef(state);
+  latestStateRef.current = state;
 
   const tr = t(state.settings.language);
   const { streakCount } = useMemo(() => computeStreak(state.entries), [state.entries]);
+
+  const hydrateFromCloud = async (uid: string) => {
+    if (loadedUserIdRef.current === uid) return;
+    loadedUserIdRef.current = uid;
+    setCloudSynced(false);
+    setSyncError(null);
+
+    const { state: remote, error: fetchErr } = await fetchUserAppState(uid);
+    if (fetchErr) {
+      setSyncError(fetchErr);
+      setCloudSynced(true);
+      return;
+    }
+
+    if (remote) {
+      skipNextSyncRef.current = true;
+      importState(remote);
+      setCloudSynced(true);
+    } else {
+      const current = latestStateRef.current;
+      if (current.profile.onboardingCompleted || current.entries.length > 0) {
+        const res = await upsertUserAppState(uid, current);
+        if (!res.ok && res.error) setSyncError(res.error);
+      }
+      setCloudSynced(true);
+    }
+  };
 
   // Listen to Supabase Auth state and load cloud data on sign in
   useEffect(() => {
@@ -62,14 +94,7 @@ export function App() {
       if (session?.user) {
         setUserId(session.user.id);
         setUserEmail(session.user.email || null);
-        const remote = await fetchUserAppState(session.user.id);
-        if (remote) {
-          skipNextSyncRef.current = true;
-          importState(remote);
-        } else {
-          // No cloud record yet: push current local state immediately
-          await upsertUserAppState(session.user.id, state);
-        }
+        await hydrateFromCloud(session.user.id);
       }
       setAuthReady(true);
     });
@@ -78,14 +103,10 @@ export function App() {
       if (session?.user) {
         setUserId(session.user.id);
         setUserEmail(session.user.email || null);
-        const remote = await fetchUserAppState(session.user.id);
-        if (remote) {
-          skipNextSyncRef.current = true;
-          importState(remote);
-        } else {
-          await upsertUserAppState(session.user.id, state);
-        }
+        await hydrateFromCloud(session.user.id);
       } else {
+        loadedUserIdRef.current = null;
+        setCloudSynced(false);
         setUserId(null);
         setUserEmail(null);
       }
@@ -96,21 +117,23 @@ export function App() {
     };
   }, []);
 
-  // Debounced sync to Supabase whenever state changes for signed-in users
+  // Debounced sync to Supabase whenever state changes AFTER initial cloud hydration
   useEffect(() => {
-    if (!supabase || !userId) return;
+    if (!supabase || !userId || !cloudSynced) return;
     if (skipNextSyncRef.current) {
       skipNextSyncRef.current = false;
       return;
     }
     if (syncTimerRef.current) window.clearTimeout(syncTimerRef.current);
-    syncTimerRef.current = window.setTimeout(() => {
-      upsertUserAppState(userId, state);
-    }, 800);
+    syncTimerRef.current = window.setTimeout(async () => {
+      const res = await upsertUserAppState(userId, state);
+      if (res.ok) setSyncError(null);
+      else if (res.error) setSyncError(res.error);
+    }, 600);
     return () => {
       if (syncTimerRef.current) window.clearTimeout(syncTimerRef.current);
     };
-  }, [state, userId]);
+  }, [state, userId, cloudSynced]);
 
   if (!authReady) {
     return (
@@ -185,6 +208,16 @@ export function App() {
             <SettingsView
               state={state}
               userEmail={userEmail}
+              syncError={syncError}
+              onSyncNow={
+                userId
+                  ? async () => {
+                      const res = await upsertUserAppState(userId, state);
+                      setSyncError(res.ok ? null : res.error || 'Sync failed');
+                      return res.ok;
+                    }
+                  : undefined
+              }
               onSignOut={async () => {
                 if (supabase) await supabase.auth.signOut();
                 localStorage.removeItem('kilo_guest_mode');

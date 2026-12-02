@@ -32,6 +32,8 @@ import { t } from '../i18n/translations';
 interface SettingsViewProps {
   state: AppState;
   userEmail?: string | null;
+  syncError?: string | null;
+  onSyncNow?: () => Promise<boolean>;
   onSignOut?: () => void;
   onOpenAuth?: () => void;
   onUpdateProfile: (patch: Partial<UserProfile>, recalc?: boolean) => void;
@@ -47,6 +49,8 @@ interface SettingsViewProps {
 export const SettingsView: React.FC<SettingsViewProps> = ({
   state,
   userEmail,
+  syncError,
+  onSyncNow,
   onSignOut,
   onOpenAuth,
   onUpdateProfile,
@@ -62,6 +66,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState(profile.name);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [syncMsg, setSyncMsg] = useState('');
 
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
@@ -185,32 +190,61 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <div className="text-sm text-neutral-400 mt-0.5">
               {profile.age} {tr.yearsOld}
             </div>
-            <div className="mt-1.5 flex items-center gap-2">
-              {userEmail ? (
-                <>
-                  <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 truncate max-w-[150px]">
-                    ☁️ {userEmail}
-                  </span>
-                  {onSignOut && (
+            <div className="mt-1.5 space-y-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                {userEmail ? (
+                  <>
+                    <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 truncate max-w-[150px]">
+                      ☁️ {userEmail}
+                    </span>
+                    {onSyncNow && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          setSyncMsg('');
+                          const ok = await onSyncNow();
+                          setSyncMsg(
+                            ok
+                              ? isTr
+                                ? 'Kaydedildi!'
+                                : 'Synced!'
+                              : isTr
+                                ? 'Hata!'
+                                : 'Error!'
+                          );
+                          window.setTimeout(() => setSyncMsg(''), 2500);
+                        }}
+                        className="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline"
+                      >
+                        {syncMsg || (isTr ? 'Eşitle' : 'Sync')}
+                      </button>
+                    )}
+                    {onSignOut && (
+                      <button
+                        type="button"
+                        onClick={onSignOut}
+                        className="text-[11px] font-bold text-rose-500 hover:underline"
+                      >
+                        {isTr ? 'Çıkış Yap' : 'Sign Out'}
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  onOpenAuth && (
                     <button
                       type="button"
-                      onClick={onSignOut}
-                      className="text-[11px] font-bold text-rose-500 hover:underline"
+                      onClick={onOpenAuth}
+                      className="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline"
                     >
-                      {isTr ? 'Çıkış Yap' : 'Sign Out'}
+                      {isTr ? 'Bulut Senkronizasyonu için Giriş Yap' : 'Sign in for Cloud Sync'}
                     </button>
-                  )}
-                </>
-              ) : (
-                onOpenAuth && (
-                  <button
-                    type="button"
-                    onClick={onOpenAuth}
-                    className="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline"
-                  >
-                    {isTr ? 'Bulut Senkronizasyonu için Giriş Yap' : 'Sign in for Cloud Sync'}
-                  </button>
-                )
+                  )
+                )}
+              </div>
+              {syncError && (
+                <div className="text-[10px] font-semibold text-rose-500 break-words">
+                  ⚠️ {syncError}
+                </div>
               )}
             </div>
           </div>

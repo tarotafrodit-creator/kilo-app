@@ -7,8 +7,10 @@ const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || '';
 export const supabase: SupabaseClient | null =
   supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
 
-export async function fetchUserAppState(userId: string): Promise<AppState | null> {
-  if (!supabase) return null;
+export async function fetchUserAppState(
+  userId: string
+): Promise<{ state: AppState | null; error?: string }> {
+  if (!supabase) return { state: null };
   const { data, error } = await supabase
     .from('user_app_data')
     .select('state')
@@ -17,13 +19,16 @@ export async function fetchUserAppState(userId: string): Promise<AppState | null
 
   if (error) {
     console.error('Supabase fetch error:', error.message);
-    return null;
+    return { state: null, error: error.message };
   }
-  return (data?.state as AppState) || null;
+  return { state: (data?.state as AppState) || null };
 }
 
-export async function upsertUserAppState(userId: string, state: AppState): Promise<void> {
-  if (!supabase) return;
+export async function upsertUserAppState(
+  userId: string,
+  state: AppState
+): Promise<{ ok: boolean; error?: string }> {
+  if (!supabase) return { ok: false, error: 'Supabase not configured' };
   const { error } = await supabase.from('user_app_data').upsert(
     {
       user_id: userId,
@@ -34,5 +39,7 @@ export async function upsertUserAppState(userId: string, state: AppState): Promi
   );
   if (error) {
     console.error('Supabase upsert error:', error.message);
+    return { ok: false, error: error.message };
   }
+  return { ok: true };
 }

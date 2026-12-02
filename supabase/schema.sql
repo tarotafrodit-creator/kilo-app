@@ -7,23 +7,29 @@ create table if not exists public.user_app_data (
   updated_at timestamptz not null default now()
 );
 
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on table public.user_app_data to authenticated;
+
 alter table public.user_app_data enable row level security;
 
--- Her kullanıcı yalnızca kendi verisini okuyabilir
+drop policy if exists "Users can read own data" on public.user_app_data;
 create policy "Users can read own data"
   on public.user_app_data
   for select
+  to authenticated
   using (auth.uid() = user_id);
 
--- Her kullanıcı yalnızca kendi verisini ekleyebilir
+drop policy if exists "Users can insert own data" on public.user_app_data;
 create policy "Users can insert own data"
   on public.user_app_data
   for insert
+  to authenticated
   with check (auth.uid() = user_id);
 
--- Her kullanıcı yalnızca kendi verisini güncelleyebilir
+drop policy if exists "Users can update own data" on public.user_app_data;
 create policy "Users can update own data"
   on public.user_app_data
   for update
+  to authenticated
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
