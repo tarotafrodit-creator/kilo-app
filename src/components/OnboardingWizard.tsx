@@ -49,6 +49,9 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
   const [loadingPct, setLoadingPct] = useState(0);
 
   const isTr = language === 'tr';
+  const weightDiff = Math.abs(profile.currentWeightKg - profile.targetWeightKg);
+  const isLosing = profile.targetWeightKg < profile.currentWeightKg;
+  const isGaining = profile.targetWeightKg > profile.currentWeightKg;
 
   const goals = useMemo(() => calculateNutritionGoals(profile), [profile]);
   const bmi = useMemo(
@@ -62,11 +65,16 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
         profile.currentWeightKg,
         profile.targetWeightKg,
         profile.weeklyPaceKg,
-        language,
-        Math.abs(goals.tdee - goals.calories)
+        language
       ),
-    [profile.currentWeightKg, profile.targetWeightKg, profile.weeklyPaceKg, language, goals]
+    [profile.currentWeightKg, profile.targetWeightKg, profile.weeklyPaceKg, language]
   );
+
+  // Check if selected weekly pace exceeds the safe 30% TDEE food deficit cap
+  const requestedDeficit = Math.round((profile.weeklyPaceKg * 7700) / 7);
+  const actualDeficit = Math.max(0, goals.tdee - goals.calories);
+  const exerciseSupportKcal =
+    isLosing && requestedDeficit > actualDeficit ? requestedDeficit - actualDeficit : 0;
 
   const heightOptions = useMemo<WheelOption<number>[]>(() => {
     const opts: WheelOption<number>[] = [];
@@ -105,17 +113,22 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
   const handleBack = () => {
     if (step > 0) {
       if (step === 8) setStep(6);
+      else if (step === 4 && weightDiff < 0.1) setStep(2);
       else setStep((s) => s - 1);
     }
+  };
+
+  const handleNext = () => {
+    if (step === 2 && weightDiff < 0.1) {
+      setStep(4);
+      return;
+    }
+    setStep((s) => s + 1);
   };
 
   const handleFinish = () => {
     onComplete(profile);
   };
-
-  const weightDiff = Math.abs(profile.currentWeightKg - profile.targetWeightKg);
-  const isLosing = profile.targetWeightKg < profile.currentWeightKg;
-  const isGaining = profile.targetWeightKg > profile.currentWeightKg;
 
   const activityOptions: {
     id: ActivityLevel;
@@ -866,6 +879,14 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                   </div>
                 </div>
               </div>
+
+              {exerciseSupportKcal > 50 && (
+                <div className="rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70 dark:border-amber-500/25 px-3.5 py-2.5 text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed">
+                  {isTr
+                    ? `💡 Sağlıklı %30 açık sınırı uygulandı (${goals.calories} kcal). Haftada ${profile.weeklyPaceKg} kg hızı yakalamak için günde ~${exerciseSupportKcal} kcal yürüyüş/egzersizle desteklemeniz önerilir.`
+                    : `💡 Safe 30% deficit cap applied (${goals.calories} kcal). Add ~${exerciseSupportKcal} kcal/day of walking or exercise to hit ${profile.weeklyPaceKg} kg/week.`}
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -880,7 +901,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
             )}
             <button
               type="button"
-              onClick={() => (step === 8 ? handleFinish() : setStep((s) => s + 1))}
+              onClick={() => (step === 8 ? handleFinish() : handleNext())}
               className="w-full py-4 rounded-2xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-bold text-base shadow-lg hover:opacity-95 active:scale-[0.99] transition"
             >
               {isTr ? 'Devam Et' : 'Continue'}

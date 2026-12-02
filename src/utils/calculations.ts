@@ -114,19 +114,16 @@ export function estimateGoalTimeline(
   currentWeightKg: number,
   targetWeightKg: number,
   weeklyPaceKg: number,
-  lang: Language,
-  actualDailyDelta?: number
+  lang: Language
 ): { weeks: number; targetDateLabel: string } {
   const diff = Math.abs(currentWeightKg - targetWeightKg);
-  const effectiveWeeklyPace =
-    actualDailyDelta && actualDailyDelta > 0 ? (actualDailyDelta * 7) / KCAL_PER_KG : weeklyPaceKg;
-  if (diff < 0.1 || effectiveWeeklyPace <= 0) {
+  if (diff < 0.1 || weeklyPaceKg <= 0) {
     return {
       weeks: 0,
       targetDateLabel: lang === 'tr' ? 'Bugün' : 'Today',
     };
   }
-  const weeks = Math.max(1, Math.ceil(diff / effectiveWeeklyPace));
+  const weeks = Math.max(1, Math.ceil(diff / weeklyPaceKg));
   const targetDate = new Date();
   targetDate.setDate(targetDate.getDate() + weeks * 7);
   const formatted = targetDate.toLocaleDateString(lang === 'tr' ? 'tr-TR' : 'en-US', {
