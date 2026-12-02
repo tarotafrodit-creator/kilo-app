@@ -75,7 +75,7 @@ async function compressImageToBase64(file: File): Promise<{ base64: string; mime
       const img = new Image();
       img.onerror = () => reject(new Error('Görsel yüklenemedi'));
       img.onload = () => {
-        const maxDim = 1024;
+        const maxDim = 640;
         let { width, height } = img;
         if (width > maxDim || height > maxDim) {
           const ratio = Math.min(maxDim / width, maxDim / height);
@@ -91,7 +91,7 @@ async function compressImageToBase64(file: File): Promise<{ base64: string; mime
           return;
         }
         ctx.drawImage(img, 0, 0, width, height);
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.65);
         const base64 = dataUrl.split(',')[1] || '';
         resolve({ base64, mimeType: 'image/jpeg', dataUrl });
       };

@@ -22,11 +22,11 @@ export interface MealAnalysisResult {
 const EMBEDDED_GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY || '';
 
 const MODEL_FALLBACK_CHAIN = [
-  'gemini-3-flash-preview',
   'gemini-3.1-flash-lite',
+  'gemini-flash-lite-latest',
+  'gemini-3-flash-preview',
   'gemini-flash-latest',
   'gemini-3.8-flash',
-  'gemini-flash-lite-latest',
 ];
 
 function buildGeminiUrl(model: string): string {
@@ -202,6 +202,7 @@ Respond ONLY with valid JSON matching this schema:
     ],
     generationConfig: {
       temperature: 0.2,
+      maxOutputTokens: 512,
       responseMimeType: 'application/json',
     },
   });
@@ -264,6 +265,7 @@ Return ONLY valid JSON:
     contents: [{ role: 'user', parts: [{ text: prompt }] }],
     generationConfig: {
       temperature: 0.2,
+      maxOutputTokens: 512,
       responseMimeType: 'application/json',
     },
   });
@@ -356,7 +358,7 @@ Respond ONLY in valid JSON:
   }
 }`;
 
-  const recentHistory = history.slice(-8).map((msg) => ({
+  const recentHistory = history.slice(-4).map((msg) => ({
     role: msg.role === 'user' ? 'user' : 'model',
     parts: [{ text: msg.text }],
   }));
@@ -369,6 +371,7 @@ Respond ONLY in valid JSON:
     ],
     generationConfig: {
       temperature: 0.5,
+      maxOutputTokens: 512,
       responseMimeType: 'application/json',
     },
   });
