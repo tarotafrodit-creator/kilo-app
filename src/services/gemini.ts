@@ -134,7 +134,11 @@ export async function analyzeFoodFromPhoto(
 ): Promise<MealAnalysisResult> {
   const prompt =
     lang === 'tr'
-      ? `Sen uzman bir beslenme ve diyet uzmanısın. Bu yemek fotoğrafını analiz et.${extraContext ? ` Kullanıcının ek notu: "${extraContext}".` : ''}
+      ? `Sen uzman bir beslenme ve diyet uzmanısın. Bu yemek fotoğrafını analiz et.${
+          extraContext
+            ? `\n\nKULLANICININ BELİRTTİĞİ KESİN DETAYLAR: "${extraContext}".\nÖNEMLİ KURAL: Kullanıcının yazdığı ürün/peynir türü, adet, gramaj veya pişirme bilgisini kendi görsel tahminimize göre KESİN ÖNCELİKLİ (doğru) kabul et ve kalori/makro hesabını mutlaka bu bilgilere göre yap.`
+            : ''
+        }
 Fotoğraftaki tüm yiyecekleri, tahmini porsiyonlarını, kalorilerini ve makrolarını (protein, karbonhidrat, yağ - gram olarak) gerçekçi biçimde hesapla.
 SADECE aşağıdaki JSON formatında yanıt ver, başka metin ekleme:
 {
@@ -155,7 +159,11 @@ SADECE aşağıdaki JSON formatında yanıt ver, başka metin ekleme:
   "totalFatG": 10,
   "healthNote": "1 cümlelik kısa sağlıklı beslenme yorumu"
 }`
-      : `You are an expert nutritionist. Analyze this meal photo.${extraContext ? ` User note: "${extraContext}".` : ''}
+      : `You are an expert nutritionist. Analyze this meal photo.${
+          extraContext
+            ? `\n\nUSER-SPECIFIED EXACT DETAILS: "${extraContext}".\nIMPORTANT: Treat the user's stated food types, weights/grams, counts, or cooking details as authoritative ground truth over visual guesses and calculate calories/macros accordingly.`
+            : ''
+        }
 Estimate every visible food item, realistic portion, calories, and macros (proteinG, carbsG, fatG).
 Respond ONLY with valid JSON matching this schema:
 {

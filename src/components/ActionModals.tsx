@@ -527,17 +527,24 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                     </button>
                   </div>
 
-                  <input
-                    type="text"
-                    value={photoNote}
-                    onChange={(e) => setPhotoNote(e.target.value)}
-                    placeholder={
-                      isTr
-                        ? 'İsteğe bağlı not (örn: sossuz, yarım porsiyon)'
-                        : 'Optional note (e.g. no sauce, half portion)'
-                    }
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-sm"
-                  />
+                  <div>
+                    <label className="text-xs font-bold text-neutral-600 dark:text-neutral-300 block mb-1.5">
+                      {isTr
+                        ? 'Eklemek veya belirtmek istedikleriniz (İsteğe bağlı)'
+                        : 'Details or corrections to note (Optional)'}
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={photoNote}
+                      onChange={(e) => setPhotoNote(e.target.value)}
+                      placeholder={
+                        isTr
+                          ? 'Örn: Peynir: İzmir tulumu, ekmeklerin tanesi 30g, sossuz...'
+                          : 'e.g. Cheese is feta, bread slices 30g each, no sauce...'
+                      }
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
 
                   {!analysisResult && (
                     <button
