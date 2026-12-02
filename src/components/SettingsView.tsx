@@ -1,20 +1,16 @@
 import React, { useRef, useState } from 'react';
 import {
-  BookOpen,
   Camera,
   Check,
   ChevronRight,
   Download,
-  FileText,
   Globe,
-  HelpCircle,
   Moon,
   Paintbrush,
   Pencil,
   RotateCcw,
   Ruler,
   Scale,
-  Shield,
   Sun,
   Target,
   Trash2,
@@ -464,52 +460,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </div>
             </div>
           )}
-        </div>
-      </div>
-
-      {/* HAKKINDA (Screenshot 11) */}
-      <div>
-        <div className="text-xs font-bold tracking-wider text-neutral-400 mb-2.5 px-1">
-          {tr.about}
-        </div>
-        <div className="rounded-3xl bg-white dark:bg-[#161920] border border-neutral-200/80 dark:border-neutral-800 divide-y divide-neutral-100 dark:divide-neutral-800 overflow-hidden shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
-          {[
-            {
-              label: tr.helpSupport,
-              icon: <HelpCircle className="w-4 h-4 text-blue-500" />,
-              bg: 'bg-blue-50 dark:bg-blue-500/15',
-            },
-            {
-              label: tr.sources,
-              icon: <BookOpen className="w-4 h-4 text-emerald-600" />,
-              bg: 'bg-emerald-50 dark:bg-emerald-500/15',
-            },
-            {
-              label: tr.privacyPolicy,
-              icon: <Shield className="w-4 h-4 text-teal-500" />,
-              bg: 'bg-teal-50 dark:bg-teal-500/15',
-            },
-            {
-              label: tr.terms,
-              icon: <FileText className="w-4 h-4 text-purple-500" />,
-              bg: 'bg-purple-50 dark:bg-purple-500/15',
-            },
-          ].map((item) => (
-            <button
-              key={item.label}
-              type="button"
-              onClick={() => onOpenModal('about')}
-              className="w-full px-4 py-3.5 flex items-center justify-between hover:bg-neutral-50 dark:hover:bg-neutral-800/40 transition"
-            >
-              <div className="flex items-center gap-3">
-                <div className={`w-9 h-9 rounded-xl ${item.bg} flex items-center justify-center`}>
-                  {item.icon}
-                </div>
-                <span className="font-semibold text-[15px]">{item.label}</span>
-              </div>
-              <ChevronRight className="w-4 h-4 text-neutral-400" />
-            </button>
-          ))}
         </div>
       </div>
     </div>
