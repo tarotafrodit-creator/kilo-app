@@ -66,6 +66,9 @@ export function App() {
         if (remote) {
           skipNextSyncRef.current = true;
           importState(remote);
+        } else {
+          // No cloud record yet: push current local state immediately
+          await upsertUserAppState(session.user.id, state);
         }
       }
       setAuthReady(true);
@@ -79,6 +82,8 @@ export function App() {
         if (remote) {
           skipNextSyncRef.current = true;
           importState(remote);
+        } else {
+          await upsertUserAppState(session.user.id, state);
         }
       } else {
         setUserId(null);
