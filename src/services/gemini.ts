@@ -197,7 +197,7 @@ Respond ONLY with valid JSON matching this schema:
     ],
     generationConfig: {
       temperature: 0.2,
-      maxOutputTokens: 512,
+      maxOutputTokens: 1024,
       responseMimeType: 'application/json',
     },
   });
@@ -260,7 +260,7 @@ Return ONLY valid JSON:
     contents: [{ role: 'user', parts: [{ text: prompt }] }],
     generationConfig: {
       temperature: 0.2,
-      maxOutputTokens: 512,
+      maxOutputTokens: 1024,
       responseMimeType: 'application/json',
     },
   });
@@ -366,7 +366,7 @@ Respond ONLY in valid JSON:
     ],
     generationConfig: {
       temperature: 0.5,
-      maxOutputTokens: 512,
+      maxOutputTokens: 1024,
       responseMimeType: 'application/json',
     },
   });
