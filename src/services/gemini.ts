@@ -22,6 +22,7 @@ export interface MealAnalysisResult {
 const EMBEDDED_GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY || '';
 
 const MODEL_FALLBACK_CHAIN = [
+  'gemini-3.5-flash-lite',
   'gemini-3.1-flash-lite',
   'gemini-flash-lite-latest',
   'gemini-3-flash-preview',
