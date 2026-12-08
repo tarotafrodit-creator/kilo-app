@@ -6,11 +6,12 @@ import {
   Dumbbell,
   Flame,
   Minus,
+  Pencil,
   Plus,
   Sparkles,
   Trash2,
 } from 'lucide-react';
-import { DailyLogEntry, Language, NutritionGoals, SavedFoodItem } from '../types';
+import { DailyLogEntry, FoodEntry, Language, NutritionGoals, SavedFoodItem } from '../types';
 import { t } from '../i18n/translations';
 import { formatDateKey, formatNumber } from '../utils/calculations';
 
@@ -25,6 +26,7 @@ interface HomeViewProps {
   language: Language;
   onAddWater: (deltaMl: number) => void;
   onRemoveEntry: (id: string) => void;
+  onEditMeal: (entry: FoodEntry) => void;
   onToggleSaveFood: (item: SavedFoodItem) => void;
   onOpenPhotoAnalysis: () => void;
 }
@@ -40,6 +42,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   language,
   onAddWater,
   onRemoveEntry,
+  onEditMeal,
   onToggleSaveFood,
   onOpenPhotoAnalysis,
 }) => {
@@ -557,11 +560,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     </button>
                     <button
                       type="button"
-                      onClick={() => onRemoveEntry(entry.id)}
-                      className="p-1.5 rounded-lg text-neutral-300 hover:text-rose-500 transition"
-                      aria-label={tr.delete}
+                      onClick={() => onEditMeal(entry)}
+                      className="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 transition"
+                      aria-label={isTr ? 'Düzenle' : 'Edit'}
+                      title={isTr ? 'Düzenle' : 'Edit'}
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Pencil className="w-4 h-4" />
                     </button>
                   </div>
                 </div>

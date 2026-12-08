@@ -209,6 +209,13 @@ export function useAppState() {
     }));
   };
 
+  const updateEntry = (updated: DailyLogEntry) => {
+    setState((prev) => ({
+      ...prev,
+      entries: prev.entries.map((e) => (e.id === updated.id ? updated : e)),
+    }));
+  };
+
   const addWater = (date: string, deltaMl: number) => {
     setState((prev) => {
       const current = prev.waterByDate[date] || 0;
@@ -310,6 +317,7 @@ export function useAppState() {
     updateSettings,
     addEntry,
     removeEntry,
+    updateEntry,
     addWater,
     toggleSaveFood,
     removeSavedFood,

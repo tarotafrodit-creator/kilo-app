@@ -16,6 +16,7 @@ import {
   AppState,
   ChatMessage,
   DailyLogEntry,
+  FoodEntry,
   Gender,
   NutritionGoals,
   SavedFoodItem,
@@ -44,6 +45,7 @@ export type ActiveModalType =
   | 'search'
   | 'saved'
   | 'exercise'
+  | 'editMeal'
   | 'addWeight'
   | 'personal'
   | 'nutrition'
@@ -55,8 +57,11 @@ interface ActionModalsProps {
   modal: ActiveModalType;
   state: AppState;
   selectedDate: string;
+  editingMeal: FoodEntry | null;
   onClose: () => void;
   onAddEntry: (entry: DailyLogEntry) => void;
+  onUpdateEntry: (entry: DailyLogEntry) => void;
+  onRemoveEntry: (id: string) => void;
   onAddWeight: (weightKg: number, date: string) => void;
   onRemoveWeight: (id: string) => void;
   onRemoveSavedFood: (id: string) => void;
@@ -105,8 +110,11 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
   modal,
   state,
   selectedDate,
+  editingMeal,
   onClose,
   onAddEntry,
+  onUpdateEntry,
+  onRemoveEntry,
   onAddWeight,
   onRemoveWeight,
   onRemoveSavedFood,
@@ -181,9 +189,26 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
     weeklyPaceKg: profile.weeklyPaceKg,
     useSafeDeficitCap: Boolean(profile.useSafeDeficitCap),
   });
+  const [editMealDraft, setEditMealDraft] = useState({
+    name: '',
+    portionLabel: '',
+    calories: '0',
+    proteinG: '0',
+    carbsG: '0',
+    fatG: '0',
+  });
 
   useEffect(() => {
-    if (modal === 'weightGoal') {
+    if (modal === 'editMeal' && editingMeal) {
+      setEditMealDraft({
+        name: editingMeal.name,
+        portionLabel: editingMeal.portionLabel,
+        calories: String(editingMeal.calories),
+        proteinG: String(editingMeal.proteinG),
+        carbsG: String(editingMeal.carbsG),
+        fatG: String(editingMeal.fatG),
+      });
+    } else if (modal === 'weightGoal') {
       setWeightGoalDraft({
         currentWeightKg: profile.currentWeightKg,
         targetWeightKg: profile.targetWeightKg,
@@ -206,7 +231,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
         waterLiters: goals.waterLiters,
       });
     }
-  }, [modal, profile, goals]);
+  }, [modal, profile, goals, editingMeal]);
 
   const weightGoalPreview = useMemo(() => {
     const previewGoals = calculateNutritionGoals({
@@ -433,6 +458,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
     search: tr.searchFood,
     saved: tr.savedFoods,
     exercise: tr.addExercise,
+    editMeal: isTr ? 'Öğünü Düzenle' : 'Edit Meal',
     addWeight: tr.addWeight,
     personal: tr.personalInfo,
     nutrition: tr.nutritionGoals,
@@ -1527,6 +1553,134 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                 anahtarınız yalnızca tarayıcınızın yerel belleğinde (`localStorage`) saklanır;
                 üçüncü taraf bir sunucuya gönderilmez.
               </p>
+            </div>
+          )}
+
+          {/* 14. EDIT MEAL */}
+          {modal === 'editMeal' && editingMeal && (
+            <div className="space-y-4">
+              {editingMeal.imageDataUrl && (
+                <img
+                  src={editingMeal.imageDataUrl}
+                  alt={editingMeal.name}
+                  className="w-full max-h-44 object-cover rounded-2xl border border-neutral-200 dark:border-neutral-800"
+                />
+              )}
+
+              <div className="space-y-3">
+                <div>
+                  <label className="text-xs text-neutral-400">
+                    {isTr ? 'Yemek Adı' : 'Meal Name'}
+                  </label>
+                  <input
+                    type="text"
+                    value={editMealDraft.name}
+                    onChange={(e) => setEditMealDraft({ ...editMealDraft, name: e.target.value })}
+                    className="w-full mt-1 px-3.5 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-sm font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs text-neutral-400">
+                    {isTr ? 'Porsiyon / İçerik' : 'Portion / Details'}
+                  </label>
+                  <input
+                    type="text"
+                    value={editMealDraft.portionLabel}
+                    onChange={(e) =>
+                      setEditMealDraft({ ...editMealDraft, portionLabel: e.target.value })
+                    }
+                    className="w-full mt-1 px-3.5 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 text-sm">
+                <div>
+                  <label className="text-xs text-neutral-400">
+                    {isTr ? 'Kalori (kcal)' : 'Calories (kcal)'}
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    inputMode="numeric"
+                    value={editMealDraft.calories}
+                    onChange={(e) =>
+                      setEditMealDraft({ ...editMealDraft, calories: e.target.value })
+                    }
+                    className="w-full mt-1 px-3 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs text-neutral-400">Protein (g)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    inputMode="numeric"
+                    value={editMealDraft.proteinG}
+                    onChange={(e) =>
+                      setEditMealDraft({ ...editMealDraft, proteinG: e.target.value })
+                    }
+                    className="w-full mt-1 px-3 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs text-neutral-400">
+                    {isTr ? 'Karbonhidrat (g)' : 'Carbs (g)'}
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    inputMode="numeric"
+                    value={editMealDraft.carbsG}
+                    onChange={(e) => setEditMealDraft({ ...editMealDraft, carbsG: e.target.value })}
+                    className="w-full mt-1 px-3 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs text-neutral-400">{isTr ? 'Yağ (g)' : 'Fat (g)'}</label>
+                  <input
+                    type="number"
+                    min={0}
+                    inputMode="numeric"
+                    value={editMealDraft.fatG}
+                    onChange={(e) => setEditMealDraft({ ...editMealDraft, fatG: e.target.value })}
+                    className="w-full mt-1 px-3 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 font-bold"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onUpdateEntry({
+                      ...editingMeal,
+                      name: editMealDraft.name.trim() || editingMeal.name,
+                      portionLabel: editMealDraft.portionLabel.trim() || editingMeal.portionLabel,
+                      calories: Math.max(0, Math.round(Number(editMealDraft.calories) || 0)),
+                      proteinG: Math.max(0, Math.round(Number(editMealDraft.proteinG) || 0)),
+                      carbsG: Math.max(0, Math.round(Number(editMealDraft.carbsG) || 0)),
+                      fatG: Math.max(0, Math.round(Number(editMealDraft.fatG) || 0)),
+                    });
+                    onClose();
+                  }}
+                  className="w-full py-3.5 rounded-2xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-bold text-sm"
+                >
+                  {tr.save}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    onRemoveEntry(editingMeal.id);
+                    onClose();
+                  }}
+                  className="w-full py-3 rounded-2xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 font-bold text-sm flex items-center justify-center gap-2 hover:bg-rose-100 dark:hover:bg-rose-500/25 transition"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  <span>{isTr ? 'Öğünü Sil' : 'Delete Meal'}</span>
+                </button>
+              </div>
             </div>
           )}
         </div>

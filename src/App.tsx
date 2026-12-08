@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BarChart3, Home, Plus, Settings } from 'lucide-react';
-import { MainTab } from './types';
+import { FoodEntry, MainTab } from './types';
 import { useAppState } from './store/useAppState';
 import { t } from './i18n/translations';
 import { computeStreak, getTodayKey } from './utils/calculations';
@@ -23,6 +23,7 @@ export function App() {
     updateSettings,
     addEntry,
     removeEntry,
+    updateEntry,
     addWater,
     toggleSaveFood,
     removeSavedFood,
@@ -38,6 +39,7 @@ export function App() {
   const [selectedDate, setSelectedDate] = useState<string>(getTodayKey());
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeModal, setActiveModal] = useState<ActiveModalType>(null);
+  const [editingMeal, setEditingMeal] = useState<FoodEntry | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [guestMode, setGuestMode] = useState<boolean>(
@@ -188,6 +190,10 @@ export function App() {
               language={state.settings.language}
               onAddWater={(delta) => addWater(selectedDate, delta)}
               onRemoveEntry={removeEntry}
+              onEditMeal={(meal) => {
+                setEditingMeal(meal);
+                setActiveModal('editMeal');
+              }}
               onToggleSaveFood={toggleSaveFood}
               onOpenPhotoAnalysis={() => setActiveModal('photo')}
             />
@@ -319,8 +325,14 @@ export function App() {
           modal={activeModal}
           state={state}
           selectedDate={selectedDate}
-          onClose={() => setActiveModal(null)}
+          editingMeal={editingMeal}
+          onClose={() => {
+            setActiveModal(null);
+            setEditingMeal(null);
+          }}
           onAddEntry={addEntry}
+          onUpdateEntry={updateEntry}
+          onRemoveEntry={removeEntry}
           onAddWeight={addWeightEntry}
           onRemoveWeight={removeWeightEntry}
           onRemoveSavedFood={removeSavedFood}
