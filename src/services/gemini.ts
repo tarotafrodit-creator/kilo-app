@@ -38,7 +38,8 @@ function buildGeminiUrl(model: string): string {
 async function callGeminiRaw(
   _apiKey: string,
   _preferredModel: string,
-  payload: Record<string, unknown>
+  payload: Record<string, unknown>,
+  expectJson = false
 ): Promise<string> {
   if (!EMBEDDED_GEMINI_API_KEY.trim()) {
     throw new Error(
@@ -87,6 +88,15 @@ async function callGeminiRaw(
         lastError = 'Gemini API boş yanıt döndürdü.';
         continue;
       }
+      if (expectJson) {
+        try {
+          parseJsonResponse(text);
+        } catch (parseErr) {
+          lastError =
+            parseErr instanceof Error ? parseErr.message : 'Geçersiz JSON yanıtı';
+          continue;
+        }
+      }
       return text;
     } catch (err) {
       lastError = err instanceof Error ? err.message : String(err);
@@ -104,10 +114,13 @@ function parseJsonResponse<T>(rawText: string): T {
     .trim();
   const firstBrace = cleaned.indexOf('{');
   const lastBrace = cleaned.lastIndexOf('}');
-  const jsonSlice =
+  const jsonSlice = (
     firstBrace !== -1 && lastBrace > firstBrace
       ? cleaned.slice(firstBrace, lastBrace + 1)
-      : cleaned;
+      : cleaned
+  )
+    // Remove trailing commas before } or ]
+    .replace(/,\s*([}\]])/g, '$1');
   return JSON.parse(jsonSlice) as T;
 }
 
@@ -197,10 +210,10 @@ Respond ONLY with valid JSON matching this schema:
     ],
     generationConfig: {
       temperature: 0.2,
-      maxOutputTokens: 1024,
+      maxOutputTokens: 1536,
       responseMimeType: 'application/json',
     },
-  });
+  }, true);
 
   return parseJsonResponse<MealAnalysisResult>(raw);
 }
@@ -260,10 +273,10 @@ Return ONLY valid JSON:
     contents: [{ role: 'user', parts: [{ text: prompt }] }],
     generationConfig: {
       temperature: 0.2,
-      maxOutputTokens: 1024,
+      maxOutputTokens: 1536,
       responseMimeType: 'application/json',
     },
-  });
+  }, true);
 
   return parseJsonResponse<MealAnalysisResult>(raw);
 }
@@ -369,7 +382,7 @@ Respond ONLY in valid JSON:
       maxOutputTokens: 1024,
       responseMimeType: 'application/json',
     },
-  });
+  }, true);
 
   return parseJsonResponse<ChatCoachResponse>(raw);
 }
