@@ -6,6 +6,7 @@ import { Language } from '../types';
 interface AuthScreenProps {
   language: Language;
   initialMode?: 'login' | 'signup';
+  postOnboarding?: boolean;
   onBack?: () => void;
   onContinueGuest: () => void;
 }
@@ -13,6 +14,7 @@ interface AuthScreenProps {
 export const AuthScreen: React.FC<AuthScreenProps> = ({
   language,
   initialMode = 'login',
+  postOnboarding = false,
   onBack,
   onContinueGuest,
 }) => {
@@ -109,14 +111,22 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               ? isTr
                 ? 'Tekrar hoş geldin'
                 : 'Welcome back'
-              : isTr
-                ? 'Hesabını oluştur'
-                : 'Create your account'}
+              : postOnboarding
+                ? isTr
+                  ? 'Planını kaydetmek için hesabını oluştur'
+                  : 'Create an account to save your plan'
+                : isTr
+                  ? 'Hesabını oluştur'
+                  : 'Create your account'}
           </h1>
           <p className="text-sm text-neutral-500 dark:text-neutral-400 mb-6">
-            {isTr
-              ? 'Verilerin tüm cihazlarında güvenle senkronize edilsin.'
-              : 'Keep your meals, macros, and weight synced across devices.'}
+            {mode === 'signup' && postOnboarding
+              ? isTr
+                ? 'Az önce hazırladığın kişisel kalori ve makro planın hesabına otomatik kaydedilecek.'
+                : 'Your personalized calorie and macro plan will automatically sync to your account.'
+              : isTr
+                ? 'Verilerin tüm cihazlarında güvenle senkronize edilsin.'
+                : 'Keep your meals, macros, and weight synced across devices.'}
           </p>
 
           <div className="grid grid-cols-2 bg-neutral-100 dark:bg-neutral-900 p-1 rounded-2xl mb-5">

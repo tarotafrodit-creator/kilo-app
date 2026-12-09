@@ -51,7 +51,7 @@ export function App() {
   const [guestMode, setGuestMode] = useState<boolean>(
     () => localStorage.getItem('kilo_guest_mode') === '1'
   );
-  const [authStep, setAuthStep] = useState<'welcome' | 'login' | 'signup'>('welcome');
+  const [authStep, setAuthStep] = useState<'welcome' | 'onboarding' | 'login' | 'signup'>('welcome');
   const [authReady, setAuthReady] = useState<boolean>(!supabase);
   const [cloudSynced, setCloudSynced] = useState<boolean>(false);
   const [syncError, setSyncError] = useState<string | null>(null);
@@ -158,8 +158,25 @@ export function App() {
         <WelcomeScreen
           language={state.settings.language}
           onChangeLanguage={(lang) => updateSettings({ language: lang })}
-          onStart={() => setAuthStep('signup')}
+          onStart={() =>
+            setAuthStep(state.profile.onboardingCompleted ? 'signup' : 'onboarding')
+          }
           onSignIn={() => setAuthStep('login')}
+        />
+      );
+    }
+
+    if (authStep === 'onboarding') {
+      return (
+        <OnboardingWizard
+          initialProfile={state.profile}
+          unitSystem={state.settings.unitSystem}
+          language={state.settings.language}
+          onBackToWelcome={() => setAuthStep('welcome')}
+          onComplete={(finalProfile) => {
+            completeOnboarding(finalProfile);
+            setAuthStep('signup');
+          }}
         />
       );
     }
@@ -168,6 +185,7 @@ export function App() {
       <AuthScreen
         language={state.settings.language}
         initialMode={authStep}
+        postOnboarding={state.profile.onboardingCompleted && authStep === 'signup'}
         onBack={() => setAuthStep('welcome')}
         onContinueGuest={() => {
           localStorage.setItem('kilo_guest_mode', '1');
@@ -263,6 +281,7 @@ export function App() {
               }
               onOpenAuth={() => {
                 localStorage.removeItem('kilo_guest_mode');
+                setAuthStep('login');
                 setGuestMode(false);
               }}
               onUpdateProfile={updateProfile}

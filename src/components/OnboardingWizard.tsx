@@ -33,6 +33,7 @@ interface OnboardingWizardProps {
   initialProfile: UserProfile;
   unitSystem: UnitSystem;
   language: Language;
+  onBackToWelcome?: () => void;
   onComplete: (profile: UserProfile) => void;
 }
 
@@ -42,6 +43,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
   initialProfile,
   unitSystem,
   language,
+  onBackToWelcome,
   onComplete,
 }) => {
   const [step, setStep] = useState(0);
@@ -130,11 +132,13 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
   }, [step]);
 
   const handleBack = () => {
-    if (step > 0) {
-      if (step === 8) setStep(6);
-      else if (step === 4 && weightDiff < 0.1) setStep(2);
-      else setStep((s) => s - 1);
+    if (step === 0) {
+      if (onBackToWelcome) onBackToWelcome();
+      return;
     }
+    if (step === 8) setStep(6);
+    else if (step === 4 && weightDiff < 0.1) setStep(2);
+    else setStep((s) => s - 1);
   };
 
   const handleNext = () => {
@@ -237,9 +241,9 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
           <button
             type="button"
             onClick={handleBack}
-            disabled={step === 0 || step === 7}
+            disabled={(step === 0 && !onBackToWelcome) || step === 7}
             className={`w-10 h-10 rounded-full flex items-center justify-center transition ${
-              step === 0 || step === 7
+              (step === 0 && !onBackToWelcome) || step === 7
                 ? 'opacity-0 pointer-events-none'
                 : 'bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700'
             }`}
