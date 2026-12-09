@@ -4,6 +4,7 @@ import {
   Dumbbell,
   ImagePlus,
   Loader2,
+  Minus,
   Plus,
   Search,
   Send,
@@ -36,6 +37,7 @@ import {
   formatWeight,
   getTodayKey,
 } from '../utils/calculations';
+import { WheelPicker } from './WheelPicker';
 
 export type ActiveModalType =
   | null
@@ -167,7 +169,27 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
 
   // Weight modal state
   const [newWeight, setNewWeight] = useState(profile.currentWeightKg);
+  const [newWeightInput, setNewWeightInput] = useState(profile.currentWeightKg.toFixed(1));
   const [newWeightDate, setNewWeightDate] = useState(getTodayKey());
+
+  const weightWholeOptions = useMemo(
+    () => Array.from({ length: 220 - 35 + 1 }, (_, i) => ({ value: 35 + i, label: `${35 + i}` })),
+    []
+  );
+  const weightTenthOptions = useMemo(
+    () => Array.from({ length: 10 }, (_, d) => ({ value: d, label: `.${d} kg` })),
+    []
+  );
+
+  const applyNewWeight = (val: number) => {
+    const rounded = Math.round(Math.min(220, Math.max(35, val)) * 10) / 10;
+    setNewWeight(rounded);
+    setNewWeightInput(rounded.toFixed(1));
+  };
+
+  const totalTenths = Math.round(newWeight * 10);
+  const weightWhole = Math.floor(totalTenths / 10);
+  const weightTenth = totalTenths % 10;
 
   // Personal / Nutrition / WeightGoal edits
   const [personalDraft, setPersonalDraft] = useState({
@@ -230,6 +252,10 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
         fatG: goals.fatG,
         waterLiters: goals.waterLiters,
       });
+    } else if (modal === 'addWeight') {
+      setNewWeight(profile.currentWeightKg);
+      setNewWeightInput(profile.currentWeightKg.toFixed(1));
+      setNewWeightDate(getTodayKey());
     }
   }, [modal, profile, goals, editingMeal]);
 
@@ -512,32 +538,45 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
 
               {!photoPreview ? (
                 <div className="space-y-3">
-                  <button
-                    type="button"
-                    onClick={() => photoInputRef.current?.click()}
-                    className="w-full py-10 rounded-3xl border-2 border-dashed border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900/50 flex flex-col items-center justify-center gap-3 hover:border-emerald-500 transition"
-                  >
-                    <div className="w-16 h-16 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 flex items-center justify-center">
-                      <ImagePlus className="w-8 h-8" />
-                    </div>
-                    <div className="text-sm font-bold">
-                      {isTr ? 'Galeriden Fotoğraf Seç' : 'Choose Photo from Library'}
-                    </div>
-                    <div className="text-xs text-neutral-400">
-                      {isTr
-                        ? 'Yapay zeka kaloriyi ve makroları otomatik çıkarır'
-                        : 'AI estimates calories & macros automatically'}
-                    </div>
-                  </button>
+                  <div className="grid grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => cameraInputRef.current?.click()}
+                      className="rounded-3xl border border-neutral-200/90 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60 py-7 px-3 flex flex-col items-center justify-center text-center gap-2.5 hover:border-emerald-500 active:scale-[0.98] transition"
+                    >
+                      <div className="w-14 h-14 rounded-2xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 flex items-center justify-center">
+                        <Camera className="w-7 h-7" />
+                      </div>
+                      <div className="text-sm font-bold">
+                        {isTr ? 'Kamera ile Çek' : 'Take Photo'}
+                      </div>
+                      <div className="text-xs text-neutral-400">
+                        {isTr ? 'Anında fotoğraf çek' : 'Snap a meal photo'}
+                      </div>
+                    </button>
 
-                  <button
-                    type="button"
-                    onClick={() => cameraInputRef.current?.click()}
-                    className="w-full py-3.5 rounded-2xl bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 font-bold text-sm flex items-center justify-center gap-2 transition"
-                  >
-                    <Camera className="w-5 h-5" />
-                    <span>{isTr ? 'Kamera ile Çek' : 'Take Photo with Camera'}</span>
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => photoInputRef.current?.click()}
+                      className="rounded-3xl border border-neutral-200/90 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60 py-7 px-3 flex flex-col items-center justify-center text-center gap-2.5 hover:border-emerald-500 active:scale-[0.98] transition"
+                    >
+                      <div className="w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                        <ImagePlus className="w-7 h-7" />
+                      </div>
+                      <div className="text-sm font-bold">
+                        {isTr ? 'Galeriden Seç' : 'Choose Photo'}
+                      </div>
+                      <div className="text-xs text-neutral-400">
+                        {isTr ? 'Fotoğraf yükle' : 'Pick from library'}
+                      </div>
+                    </button>
+                  </div>
+
+                  <p className="text-xs text-neutral-400 text-center">
+                    {isTr
+                      ? 'Yapay zeka kaloriyi ve makroları otomatik çıkarır'
+                      : 'AI estimates calories & macros automatically'}
+                  </p>
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -1180,18 +1219,66 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
           {/* 7. ADD WEIGHT */}
           {modal === 'addWeight' && (
             <>
-              <div className="text-center py-2">
-                <div className="text-4xl font-extrabold">{newWeight.toFixed(1)} kg</div>
+              <div className="flex items-center justify-center gap-3 py-1">
+                <button
+                  type="button"
+                  onClick={() => applyNewWeight(newWeight - 0.1)}
+                  className="w-11 h-11 rounded-2xl bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center active:scale-95 transition"
+                  aria-label="-0.1 kg"
+                >
+                  <Minus className="w-5 h-5" />
+                </button>
+
+                <div className="flex items-baseline justify-center gap-1 px-3 py-1.5 rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900/70">
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    value={newWeightInput}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      setNewWeightInput(raw);
+                      const parsed = Number(raw.replace(',', '.'));
+                      if (Number.isFinite(parsed) && parsed >= 35 && parsed <= 220) {
+                        setNewWeight(Math.round(parsed * 10) / 10);
+                      }
+                    }}
+                    onBlur={() => {
+                      const parsed = Number(newWeightInput.replace(',', '.'));
+                      if (Number.isFinite(parsed) && parsed >= 35 && parsed <= 220) {
+                        applyNewWeight(parsed);
+                      } else {
+                        setNewWeightInput(newWeight.toFixed(1));
+                      }
+                    }}
+                    className="w-24 bg-transparent text-center text-3xl font-extrabold tracking-tight focus:outline-none"
+                    aria-label={isTr ? 'Kilo (kg)' : 'Weight (kg)'}
+                  />
+                  <span className="text-base font-bold text-neutral-400">kg</span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => applyNewWeight(newWeight + 0.1)}
+                  className="w-11 h-11 rounded-2xl bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center active:scale-95 transition"
+                  aria-label="+0.1 kg"
+                >
+                  <Plus className="w-5 h-5" />
+                </button>
               </div>
-              <input
-                type="range"
-                min={35}
-                max={180}
-                step={0.1}
-                value={newWeight}
-                onChange={(e) => setNewWeight(Number(e.target.value))}
-                className="w-full accent-neutral-900 dark:accent-white"
-              />
+
+              <div className="rounded-2xl border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-[#0D0F12] px-3 py-2 grid grid-cols-2 gap-2">
+                <WheelPicker
+                  options={weightWholeOptions}
+                  value={weightWhole}
+                  onChange={(w) => applyNewWeight(w + weightTenth / 10)}
+                />
+                <WheelPicker
+                  options={weightTenthOptions}
+                  value={weightTenth}
+                  onChange={(d) => applyNewWeight(weightWhole + d / 10)}
+                />
+              </div>
+
               <div>
                 <label className="text-xs font-semibold text-neutral-500 block mb-1">
                   {isTr ? 'Tarih' : 'Date'}
