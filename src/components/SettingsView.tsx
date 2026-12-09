@@ -34,7 +34,6 @@ interface SettingsViewProps {
   syncError?: string | null;
   onSignOut?: () => void;
   onDeleteAccount?: () => Promise<void>;
-  onOpenAuth?: () => void;
   onUpdateProfile: (patch: Partial<UserProfile>, recalc?: boolean) => void;
   onUpdateGoals: (patch: Partial<NutritionGoals>) => void;
   onRecalcGoals: () => void;
@@ -50,7 +49,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   syncError,
   onSignOut,
   onDeleteAccount,
-  onOpenAuth,
   onUpdateProfile,
   onUpdateSettings,
   onResetAll,
@@ -162,7 +160,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
             <div className="mt-1.5 space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
-                {userEmail ? (
+                {userEmail && (
                   <>
                     <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400 truncate max-w-full">
                       ☁️ {userEmail}
@@ -177,16 +175,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       </button>
                     )}
                   </>
-                ) : (
-                  onOpenAuth && (
-                    <button
-                      type="button"
-                      onClick={onOpenAuth}
-                      className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline"
-                    >
-                      {isTr ? 'Bulut Senkronizasyonu için Giriş Yap' : 'Sign in for Cloud Sync'}
-                    </button>
-                  )
                 )}
               </div>
               {syncError && (

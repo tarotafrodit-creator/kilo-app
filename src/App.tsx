@@ -48,9 +48,6 @@ export function App() {
   const [editingMeal, setEditingMeal] = useState<FoodEntry | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string | null>(null);
-  const [guestMode, setGuestMode] = useState<boolean>(
-    () => localStorage.getItem('kilo_guest_mode') === '1'
-  );
   const [authStep, setAuthStep] = useState<'welcome' | 'onboarding' | 'login' | 'signup'>('welcome');
   const [authReady, setAuthReady] = useState<boolean>(!supabase);
   const [cloudSynced, setCloudSynced] = useState<boolean>(false);
@@ -152,7 +149,7 @@ export function App() {
     );
   }
 
-  if (supabase && !userId && !guestMode) {
+  if (supabase && !userId) {
     if (authStep === 'welcome') {
       return (
         <WelcomeScreen
@@ -187,10 +184,6 @@ export function App() {
         initialMode={authStep}
         postOnboarding={state.profile.onboardingCompleted && authStep === 'signup'}
         onBack={() => setAuthStep('welcome')}
-        onContinueGuest={() => {
-          localStorage.setItem('kilo_guest_mode', '1');
-          setGuestMode(true);
-        }}
       />
     );
   }
@@ -255,26 +248,17 @@ export function App() {
               syncError={syncError}
               onSignOut={async () => {
                 if (supabase) await supabase.auth.signOut();
-                localStorage.removeItem('kilo_guest_mode');
                 setAuthStep('welcome');
-                setGuestMode(false);
               }}
               onDeleteAccount={
                 userId
                   ? async () => {
                       await deleteUserAccountAndData(userId);
-                      localStorage.removeItem('kilo_guest_mode');
                       resetAllData();
                       setAuthStep('welcome');
-                      setGuestMode(false);
                     }
                   : undefined
               }
-              onOpenAuth={() => {
-                localStorage.removeItem('kilo_guest_mode');
-                setAuthStep('login');
-                setGuestMode(false);
-              }}
               onUpdateProfile={updateProfile}
               onUpdateGoals={updateGoals}
               onRecalcGoals={recalculateGoalsFromProfile}

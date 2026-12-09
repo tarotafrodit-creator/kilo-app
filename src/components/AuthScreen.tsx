@@ -8,7 +8,6 @@ interface AuthScreenProps {
   initialMode?: 'login' | 'signup';
   postOnboarding?: boolean;
   onBack?: () => void;
-  onContinueGuest: () => void;
 }
 
 export const AuthScreen: React.FC<AuthScreenProps> = ({
@@ -16,7 +15,6 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   initialMode = 'login',
   postOnboarding = false,
   onBack,
-  onContinueGuest,
 }) => {
   const isTr = language === 'tr';
   const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
@@ -238,18 +236,6 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               />
             </svg>
             <span>{isTr ? 'Google ile Devam Et' : 'Continue with Google'}</span>
-          </button>
-        </div>
-
-        <div className="pt-6 space-y-3">
-          <button
-            type="button"
-            onClick={onContinueGuest}
-            className="w-full py-3.5 rounded-2xl border border-neutral-200 dark:border-neutral-800 text-xs font-bold text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 transition"
-          >
-            {isTr
-              ? 'Üyeliksiz devam et (yalnızca bu cihazda saklanır)'
-              : 'Continue as guest (stored on this device only)'}
           </button>
         </div>
       </div>
