@@ -525,8 +525,8 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                     </div>
                     <div className="text-xs text-neutral-400">
                       {isTr
-                        ? 'Gemini Vision kaloriyi ve makroları otomatik çıkarır'
-                        : 'Gemini Vision estimates calories & macros'}
+                        ? 'Yapay zeka kaloriyi ve makroları otomatik çıkarır'
+                        : 'AI estimates calories & macros automatically'}
                     </div>
                   </button>
 
@@ -582,7 +582,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                       {analyzing ? (
                         <>
                           <Loader2 className="w-4 h-4 animate-spin" />
-                          <span>{isTr ? 'Gemini Analiz Ediyor...' : 'Analyzing with Gemini...'}</span>
+                          <span>{isTr ? 'Analiz ediliyor...' : 'Analyzing...'}</span>
                         </>
                       ) : (
                         <>

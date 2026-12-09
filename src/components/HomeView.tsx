@@ -8,7 +8,6 @@ import {
   Minus,
   Pencil,
   Plus,
-  Sparkles,
   Trash2,
 } from 'lucide-react';
 import { DailyLogEntry, FoodEntry, Language, NutritionGoals, SavedFoodItem } from '../types';
@@ -164,11 +163,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="px-3 py-1.5 rounded-full border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>{tr.aiReady}</span>
-          </div>
-
           <div className="px-2.5 py-1.5 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-bold flex items-center gap-1">
             <Flame className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
             <span>{streakCount}</span>
