@@ -482,10 +482,10 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center hover:bg-neutral-200 dark:hover:bg-neutral-700"
+            className="w-9 h-9 rounded-full bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center hover:bg-neutral-200 dark:hover:bg-neutral-700"
             aria-label={tr.close}
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
@@ -535,7 +535,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                     onClick={() => cameraInputRef.current?.click()}
                     className="w-full py-3.5 rounded-2xl bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 font-bold text-sm flex items-center justify-center gap-2 transition"
                   >
-                    <Camera className="w-4 h-4" />
+                    <Camera className="w-5 h-5" />
                     <span>{isTr ? 'Kamera ile Çek' : 'Take Photo with Camera'}</span>
                   </button>
                 </div>
@@ -548,7 +548,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                       onClick={() => photoInputRef.current?.click()}
                       className="absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-black/70 text-white text-xs font-bold flex items-center gap-1.5"
                     >
-                      <ImagePlus className="w-3.5 h-3.5" />
+                      <ImagePlus className="w-5 h-5" />
                       {isTr ? 'Değiştir' : 'Change'}
                     </button>
                   </div>
@@ -581,12 +581,12 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                     >
                       {analyzing ? (
                         <>
-                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <Loader2 className="w-5 h-5 animate-spin" />
                           <span>{isTr ? 'Analiz ediliyor...' : 'Analyzing...'}</span>
                         </>
                       ) : (
                         <>
-                          <Sparkles className="w-4 h-4" />
+                          <Sparkles className="w-5 h-5" />
                           <span>{isTr ? 'Fotoğrafı Analiz Et' : 'Analyze Photo'}</span>
                         </>
                       )}
@@ -709,7 +709,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                     key={example}
                     type="button"
                     onClick={() => setTextDesc(example)}
-                    className="text-[11px] px-2.5 py-1.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 transition text-left"
+                    className="text-xs px-2.5 py-1.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 transition text-left"
                   >
                     {example}
                   </button>
@@ -724,12 +724,12 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
               >
                 {analyzing ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="w-5 h-5 animate-spin" />
                     <span>{isTr ? 'Hesaplanıyor...' : 'Calculating...'}</span>
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-4 h-4" />
+                    <Sparkles className="w-5 h-5" />
                     <span>{isTr ? 'Metni Analiz Et' : 'Analyze Meal'}</span>
                   </>
                 )}
@@ -860,7 +860,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                             {msg.suggestedMeal.calories} kcal
                           </span>
                         </div>
-                        <div className="text-[11px] text-neutral-500">
+                        <div className="text-xs text-neutral-500">
                           P:{msg.suggestedMeal.proteinG}g · K:{msg.suggestedMeal.carbsG}g · Y:
                           {msg.suggestedMeal.fatG}g
                         </div>
@@ -893,7 +893,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
 
                 {chatLoading && (
                   <div className="flex items-center gap-2 text-xs text-neutral-400">
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="w-5 h-5 animate-spin" />
                     <span>{isTr ? 'Kilo AI düşünüyor...' : 'Thinking...'}</span>
                   </div>
                 )}
@@ -918,7 +918,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                   disabled={chatLoading || !chatInput.trim()}
                   className="w-12 h-12 rounded-2xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 flex items-center justify-center disabled:opacity-40"
                 >
-                  <Send className="w-4 h-4" />
+                  <Send className="w-5 h-5" />
                 </button>
               </div>
             </div>
@@ -928,13 +928,13 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
           {modal === 'search' && (
             <>
               <div className="relative">
-                <Search className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Search className="w-5 h-5 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={isTr ? 'Yiyecek ara (yumurta, tavuk, salata...)' : 'Search foods...'}
-                  className="w-full pl-10 pr-4 py-3 rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-sm focus:outline-none"
+                  className="w-full pl-11 pr-4 py-3 rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-sm focus:outline-none"
                 />
               </div>
 
@@ -943,7 +943,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                 onClick={() => setCustomFoodOpen((v) => !v)}
                 className="w-full py-2.5 px-3 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-xs font-bold flex items-center justify-center gap-1.5"
               >
-                <Plus className="w-3.5 h-3.5" />
+                <Plus className="w-5 h-5" />
                 <span>{isTr ? 'Listede yoksa manuel ekle' : 'Add custom food manually'}</span>
               </button>
 
@@ -1076,7 +1076,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                       onClick={() => onRemoveSavedFood(item.id)}
                       className="p-2 text-neutral-400 hover:text-rose-500"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="w-5 h-5" />
                     </button>
                   </div>
                 ))
@@ -1106,7 +1106,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                         <div className="text-xs font-bold truncate">
                           {isTr ? ex.nameTr : ex.nameEn}
                         </div>
-                        <div className="text-[10px] text-neutral-400">
+                        <div className="text-xs text-neutral-400">
                           {isTr ? ex.intensityTr : ex.intensityEn}
                         </div>
                       </div>
@@ -1148,7 +1148,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
 
               <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 p-4 flex items-center justify-between">
                 <span className="text-sm font-semibold flex items-center gap-2">
-                  <Dumbbell className="w-4 h-4 text-emerald-600" />
+                  <Dumbbell className="w-5 h-5 text-emerald-600" />
                   {isTr ? 'Tahmini Yakılan Kalori' : 'Estimated Burn'}
                 </span>
                 <span className="text-xl font-extrabold text-emerald-600">
@@ -1443,7 +1443,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                       ? '🛡️ Sağlıklı %30 Açık Sınırını Uygula'
                       : '🛡️ Apply Safe 30% Deficit Cap'}
                   </div>
-                  <div className="text-[11px] text-neutral-400 mt-0.5">
+                  <div className="text-xs text-neutral-400 mt-0.5">
                     {isTr
                       ? 'Açık kalırsa günlük açık TDEE %30 ile sınırlanır'
                       : 'Caps daily deficit at 30% of TDEE'}
@@ -1528,7 +1528,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                         onClick={() => onRemoveWeight(w.id)}
                         className="p-2 text-neutral-400 hover:text-rose-500"
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 className="w-5 h-5" />
                       </button>
                     </div>
                   ))
@@ -1677,7 +1677,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                   }}
                   className="w-full py-3 rounded-2xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 font-bold text-sm flex items-center justify-center gap-2 hover:bg-rose-100 dark:hover:bg-rose-500/25 transition"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 className="w-5 h-5" />
                   <span>{isTr ? 'Öğünü Sil' : 'Delete Meal'}</span>
                 </button>
               </div>

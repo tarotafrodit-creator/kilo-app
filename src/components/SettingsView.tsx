@@ -121,7 +121,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   };
 
   return (
-    <div className="px-5 pt-5 pb-28 space-y-6">
+    <div className="px-4 pt-5 pb-28 space-y-6">
       {/* HESAP */}
       <div>
         <div className="text-xs font-bold tracking-wider text-neutral-400 mb-2.5 px-1">
@@ -146,7 +146,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               className="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center border-2 border-white dark:border-[#161920]"
               aria-label="Upload Avatar"
             >
-              <Camera className="w-3 h-3" />
+              <Camera className="w-3.5 h-3.5" />
             </button>
             <input
               ref={avatarInputRef}
@@ -186,20 +186,20 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 }}
                 className="flex items-center gap-2 text-left group"
               >
-                <span className="font-bold text-base text-neutral-700 dark:text-neutral-100 truncate">
+                <span className="font-bold text-lg text-neutral-700 dark:text-neutral-100 truncate">
                   {profile.name || tr.enterName}
                 </span>
-                <Pencil className="w-3.5 h-3.5 text-neutral-400 group-hover:text-neutral-700 shrink-0" />
+                <Pencil className="w-4 h-4 text-neutral-400 group-hover:text-neutral-700 shrink-0" />
               </button>
             )}
-            <div className="text-sm text-neutral-400 mt-0.5">
+            <div className="text-base text-neutral-400 mt-0.5">
               {profile.age} {tr.yearsOld}
             </div>
             <div className="mt-1.5 space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
                 {userEmail ? (
                   <>
-                    <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 truncate max-w-[150px]">
+                    <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400 truncate max-w-full">
                       ☁️ {userEmail}
                     </span>
                     {onSyncNow && (
@@ -219,7 +219,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                           );
                           window.setTimeout(() => setSyncMsg(''), 2500);
                         }}
-                        className="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline"
+                        className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline"
                       >
                         {syncMsg || (isTr ? 'Eşitle' : 'Sync')}
                       </button>
@@ -228,7 +228,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       <button
                         type="button"
                         onClick={onSignOut}
-                        className="text-[11px] font-bold text-rose-500 hover:underline"
+                        className="text-xs font-bold text-rose-500 hover:underline"
                       >
                         {isTr ? 'Çıkış Yap' : 'Sign Out'}
                       </button>
@@ -239,7 +239,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     <button
                       type="button"
                       onClick={onOpenAuth}
-                      className="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline"
+                      className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline"
                     >
                       {isTr ? 'Bulut Senkronizasyonu için Giriş Yap' : 'Sign in for Cloud Sync'}
                     </button>
@@ -247,7 +247,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 )}
               </div>
               {syncError && (
-                <div className="text-[10px] font-semibold text-rose-500 break-words">
+                <div className="text-xs font-semibold text-rose-500 break-words">
                   ⚠️ {syncError}
                 </div>
               )}
@@ -266,25 +266,25 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             {
               key: 'personal' as const,
               label: tr.personalInfo,
-              icon: <User className="w-4 h-4 text-blue-500" />,
+              icon: <User className="w-5 h-5 text-blue-500" />,
               bg: 'bg-blue-50 dark:bg-blue-500/15',
             },
             {
               key: 'nutrition' as const,
               label: tr.nutritionGoals,
-              icon: <Target className="w-4 h-4 text-emerald-600" />,
+              icon: <Target className="w-5 h-5 text-emerald-600" />,
               bg: 'bg-emerald-50 dark:bg-emerald-500/15',
             },
             {
               key: 'weightGoal' as const,
               label: tr.targetAndWeight,
-              icon: <Scale className="w-4 h-4 text-amber-500" />,
+              icon: <Scale className="w-5 h-5 text-amber-500" />,
               bg: 'bg-amber-50 dark:bg-amber-500/15',
             },
             {
               key: 'weightHistory' as const,
               label: tr.weightHistory,
-              icon: <TrendingUp className="w-4 h-4 text-purple-500" />,
+              icon: <TrendingUp className="w-5 h-5 text-purple-500" />,
               bg: 'bg-purple-50 dark:bg-purple-500/15',
             },
           ].map((row) => (
@@ -295,12 +295,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               className="w-full px-4 py-3.5 flex items-center justify-between hover:bg-neutral-50 dark:hover:bg-neutral-800/40 transition"
             >
               <div className="flex items-center gap-3">
-                <div className={`w-9 h-9 rounded-xl ${row.bg} flex items-center justify-center`}>
+                <div className={`w-10 h-10 rounded-xl ${row.bg} flex items-center justify-center`}>
                   {row.icon}
                 </div>
-                <span className="font-semibold text-[15px]">{row.label}</span>
+                <span className="font-semibold text-base">{row.label}</span>
               </div>
-              <ChevronRight className="w-4 h-4 text-neutral-400" />
+              <ChevronRight className="w-5 h-5 text-neutral-400" />
             </button>
           ))}
         </div>
@@ -315,10 +315,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           {/* Language */}
           <div className="px-4 py-3.5 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-teal-50 dark:bg-teal-500/15 text-teal-600 flex items-center justify-center">
-                <Globe className="w-4 h-4" />
+              <div className="w-10 h-10 rounded-xl bg-teal-50 dark:bg-teal-500/15 text-teal-600 flex items-center justify-center">
+                <Globe className="w-5 h-5" />
               </div>
-              <span className="font-semibold text-[15px]">{tr.language}</span>
+              <span className="font-semibold text-base">{tr.language}</span>
             </div>
             <select
               value={settings.language}
@@ -333,11 +333,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           {/* Theme Settings */}
           <div className="p-4 space-y-3">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-purple-50 dark:bg-purple-500/15 text-purple-500 flex items-center justify-center">
-                <Paintbrush className="w-4 h-4" />
+              <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-500/15 text-purple-500 flex items-center justify-center">
+                <Paintbrush className="w-5 h-5" />
               </div>
               <div>
-                <div className="font-semibold text-[15px]">{tr.themeSettings}</div>
+                <div className="font-semibold text-base">{tr.themeSettings}</div>
                 <div className="text-xs text-neutral-400">{tr.themeSub}</div>
               </div>
             </div>
@@ -345,8 +345,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <div className="space-y-2">
               {(
                 [
-                  { id: 'light', label: tr.lightTheme, icon: <Sun className="w-4 h-4" /> },
-                  { id: 'dark', label: tr.darkTheme, icon: <Moon className="w-4 h-4" /> },
+                  { id: 'light', label: tr.lightTheme, icon: <Sun className="w-5 h-5" /> },
+                  { id: 'dark', label: tr.darkTheme, icon: <Moon className="w-5 h-5" /> },
                 ] as { id: ThemeMode; label: string; icon: React.ReactNode }[]
               ).map((themeOpt) => {
                 const selected = settings.theme === themeOpt.id;
@@ -361,7 +361,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                         : 'border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/40'
                     }`}
                   >
-                    <div className="flex items-center gap-2.5 text-sm font-semibold">
+                    <div className="flex items-center gap-2.5 text-base font-semibold">
                       <span className="text-neutral-500">{themeOpt.icon}</span>
                       <span>{themeOpt.label}</span>
                     </div>
@@ -379,11 +379,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           {/* Unit System */}
           <div className="p-4 space-y-3">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-teal-50 dark:bg-teal-500/15 text-teal-600 flex items-center justify-center">
-                <Ruler className="w-4 h-4" />
+              <div className="w-10 h-10 rounded-xl bg-teal-50 dark:bg-teal-500/15 text-teal-600 flex items-center justify-center">
+                <Ruler className="w-5 h-5" />
               </div>
               <div>
-                <div className="font-semibold text-[15px]">{tr.unitSystem}</div>
+                <div className="font-semibold text-base">{tr.unitSystem}</div>
                 <div className="text-xs text-neutral-400">{tr.unitSub}</div>
               </div>
             </div>
@@ -408,7 +408,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     }`}
                   >
                     <div>
-                      <div className="text-sm font-semibold">{uOpt.label}</div>
+                      <div className="text-base font-semibold">{uOpt.label}</div>
                       <div className="text-xs text-neutral-400">{uOpt.sub}</div>
                     </div>
                     {selected && (
@@ -434,17 +434,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <button
               type="button"
               onClick={handleExportJson}
-              className="flex-1 py-2.5 px-3 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition"
+              className="flex-1 py-2.5 px-3 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-sm font-bold flex items-center justify-center gap-1.5 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition"
             >
-              <Download className="w-3.5 h-3.5" />
+              <Download className="w-4 h-4" />
               <span>{isTr ? 'Yedeği İndir' : 'Export JSON'}</span>
             </button>
             <button
               type="button"
               onClick={() => importInputRef.current?.click()}
-              className="flex-1 py-2.5 px-3 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition"
+              className="flex-1 py-2.5 px-3 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-sm font-bold flex items-center justify-center gap-1.5 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition"
             >
-              <Upload className="w-3.5 h-3.5" />
+              <Upload className="w-4 h-4" />
               <span>{isTr ? 'Yedekten Yükle' : 'Import JSON'}</span>
             </button>
             <input
@@ -463,15 +463,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-rose-50/40 dark:hover:bg-rose-500/10 transition"
             >
               <div className="flex items-start gap-3">
-                <div className="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-500 flex items-center justify-center shrink-0">
-                  <Trash2 className="w-4 h-4" />
+                <div className="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-500 flex items-center justify-center shrink-0">
+                  <Trash2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="font-semibold text-[15px] text-rose-500">{tr.clearAllData}</div>
+                  <div className="font-semibold text-base text-rose-500">{tr.clearAllData}</div>
                   <div className="text-xs text-neutral-400 leading-snug mt-0.5">{tr.clearAllSub}</div>
                 </div>
               </div>
-              <ChevronRight className="w-4 h-4 text-neutral-400 shrink-0" />
+              <ChevronRight className="w-5 h-5 text-neutral-400 shrink-0" />
             </button>
           ) : (
             <div className="p-4 bg-rose-50 dark:bg-rose-500/10 flex items-center justify-between gap-2">
@@ -508,11 +508,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-rose-50/40 dark:hover:bg-rose-500/10 transition"
               >
                 <div className="flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 flex items-center justify-center shrink-0">
-                    <Shield className="w-4 h-4" />
+                  <div className="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 flex items-center justify-center shrink-0">
+                    <Shield className="w-5 h-5" />
                   </div>
                   <div>
-                    <div className="font-semibold text-[15px] text-rose-600">
+                    <div className="font-semibold text-base text-rose-600">
                       {isTr ? 'Hesabımı Kalıcı Sil' : 'Delete Account Permanently'}
                     </div>
                     <div className="text-xs text-neutral-400 leading-snug mt-0.5">
@@ -522,7 +522,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     </div>
                   </div>
                 </div>
-                <ChevronRight className="w-4 h-4 text-neutral-400 shrink-0" />
+                <ChevronRight className="w-5 h-5 text-neutral-400 shrink-0" />
               </button>
             ) : (
               <div className="p-4 bg-rose-50 dark:bg-rose-500/10 space-y-2.5">
@@ -574,16 +574,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             className="w-full px-4 py-3.5 flex items-center justify-between hover:bg-neutral-50 dark:hover:bg-neutral-800/40 transition"
           >
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-teal-50 dark:bg-teal-500/15 text-teal-600 flex items-center justify-center">
-                <Shield className="w-4 h-4" />
+              <div className="w-10 h-10 rounded-xl bg-teal-50 dark:bg-teal-500/15 text-teal-600 flex items-center justify-center">
+                <Shield className="w-5 h-5" />
               </div>
-              <span className="font-semibold text-[15px]">{tr.privacyPolicy}</span>
+              <span className="font-semibold text-base">{tr.privacyPolicy}</span>
             </div>
-            <ChevronRight className="w-4 h-4 text-neutral-400" />
+            <ChevronRight className="w-5 h-5 text-neutral-400" />
           </a>
         </div>
 
-        <p className="text-[11px] text-neutral-400 text-center leading-relaxed mt-3 px-2">
+        <p className="text-xs text-neutral-400 text-center leading-relaxed mt-3 px-2">
           {isTr
             ? 'Bilgilendirme: Kilo uygulamasındaki kalori, makro ve yapay zeka analizleri genel bilgilendirme amaçlıdır; tıbbi teşhis veya diyetisyen tavsiyesi yerine geçmez.'
             : 'Disclaimer: Calorie, macro, and AI estimates in Kilo are for informational purposes only and do not constitute medical advice.'}

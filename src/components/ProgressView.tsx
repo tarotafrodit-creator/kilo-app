@@ -176,7 +176,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
             />
           ))}
         </svg>
-        <div className="flex justify-between text-[11px] text-neutral-400 mt-1">
+        <div className="flex justify-between text-xs text-neutral-400 mt-1">
           <span>{filteredWeights[0].date}</span>
           <span className="text-emerald-600 font-semibold">
             {tr.target}: {formatWeight(profile.targetWeightKg, unitSystem)}
@@ -188,24 +188,24 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
   };
 
   return (
-    <div className="px-5 pt-5 pb-28 space-y-5">
-      <h1 className="text-[30px] font-extrabold tracking-tight">{tr.progressTitle}</h1>
+    <div className="px-4 pt-5 pb-28 space-y-5">
+      <h1 className="text-[1.9rem] font-extrabold tracking-tight">{tr.progressTitle}</h1>
 
       {/* Top Two Cards: Weight & Streak (Screenshot 6) */}
       <div className="grid grid-cols-2 gap-3">
         {/* Weight Card */}
         <div className="rounded-3xl bg-white dark:bg-[#161920] border border-neutral-200/80 dark:border-neutral-800 p-4 shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex flex-col justify-between">
           <div>
-            <div className="text-xs font-medium text-neutral-500">{tr.yourWeight}</div>
-            <div className="text-[28px] font-extrabold tracking-tight mt-0.5">
+            <div className="text-sm font-medium text-neutral-500">{tr.yourWeight}</div>
+            <div className="text-[1.85rem] font-extrabold tracking-tight mt-0.5">
               {formatWeight(profile.currentWeightKg, unitSystem)}
             </div>
-            <div className="text-xs text-neutral-500 mt-0.5 pb-3 border-b border-neutral-100 dark:border-neutral-800">
+            <div className="text-sm text-neutral-500 mt-0.5 pb-3 border-b border-neutral-100 dark:border-neutral-800">
               <div>
                 {tr.target} {formatWeight(profile.targetWeightKg, unitSystem)}
               </div>
               {goalTimeline.weeks > 0 && (
-                <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">
+                <div className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">
                   📅 {goalTimeline.weeks} {isTr ? 'hf' : 'wks'} · {goalTimeline.targetDateLabel}
                 </div>
               )}
@@ -215,10 +215,10 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
           <button
             type="button"
             onClick={onOpenAddWeight}
-            className="mt-3 w-full py-2 px-3 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800/70 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition flex items-center justify-center gap-2 text-xs font-bold"
+            className="mt-3 w-full py-2 px-3 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800/70 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition flex items-center justify-center gap-2 text-sm font-bold"
           >
             <span className="w-5 h-5 rounded-full bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 flex items-center justify-center">
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-4 h-4" />
             </span>
             <span>{tr.addWeight}</span>
           </button>
@@ -229,7 +229,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
           <div>
             <div className="flex items-center gap-1.5">
               <Flame className="w-6 h-6 text-amber-500 fill-amber-500" />
-              <span className="text-[28px] font-extrabold text-amber-500 leading-none">
+              <span className="text-[1.85rem] font-extrabold text-amber-500 leading-none">
                 {streakCount}
               </span>
             </div>
@@ -242,7 +242,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
               return (
                 <div
                   key={idx}
-                  className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold ${
+                  className={`w-full max-w-[26px] aspect-square rounded-full flex items-center justify-center text-[11px] font-bold ${
                     active
                       ? 'bg-amber-500 text-white'
                       : idx === ((new Date().getDay() + 6) % 7)
@@ -303,7 +303,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
             key={tab.id}
             type="button"
             onClick={() => setWeekOffset(tab.id)}
-            className={`py-2 px-1 rounded-xl text-[11px] font-bold truncate transition ${
+            className={`py-2 px-1 rounded-xl text-xs font-bold truncate transition ${
               weekOffset === tab.id
                 ? 'bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white shadow-sm'
                 : 'text-neutral-500 hover:text-neutral-700'
@@ -340,7 +340,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
                 const heightPct = Math.max(6, Math.round((d.totalCal / maxWeekCal) * 100));
                 return (
                   <div key={d.dateKey} className="flex flex-col items-center h-full justify-end">
-                    <span className="text-[10px] font-semibold text-neutral-400 mb-1">
+                    <span className="text-[11px] font-semibold text-neutral-400 mb-1">
                       {d.totalCal > 0 ? d.totalCal : ''}
                     </span>
                     <div className="w-full max-w-[26px] h-24 bg-neutral-100 dark:bg-neutral-800 rounded-lg flex items-end overflow-hidden">
@@ -349,7 +349,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
                         style={{ height: `${d.totalCal > 0 ? heightPct : 0}%` }}
                       />
                     </div>
-                    <span className="text-[11px] font-semibold text-neutral-500 mt-1.5">
+                    <span className="text-xs font-semibold text-neutral-500 mt-1.5">
                       {d.label}
                     </span>
                   </div>
@@ -396,7 +396,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
           />
         </div>
 
-        <div className="flex items-center justify-between text-[11px] text-neutral-500 mt-2">
+        <div className="flex flex-wrap items-center justify-between gap-y-1 text-xs text-neutral-500 mt-2">
           <span className="flex items-center gap-1">
             <span className="w-2 h-2 rounded-full bg-blue-500" /> {tr.underweight}
           </span>

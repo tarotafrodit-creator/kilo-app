@@ -12,7 +12,7 @@ interface WheelPickerProps<T extends number> {
   className?: string;
 }
 
-const ITEM_HEIGHT = 42;
+const ITEM_HEIGHT = 46;
 
 export function WheelPicker<T extends number>({
   options,
@@ -116,7 +116,7 @@ export function WheelPicker<T extends number>({
               }}
               className={`w-full flex items-center justify-center snap-center transition-all duration-150 ${
                 isSelected
-                  ? 'text-[17px] font-bold text-neutral-900 dark:text-white scale-105'
+                  ? 'text-lg font-bold text-neutral-900 dark:text-white scale-105'
                   : 'text-sm font-medium text-neutral-400 dark:text-neutral-500'
               }`}
               style={{ height: ITEM_HEIGHT }}

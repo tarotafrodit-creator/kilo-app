@@ -48,21 +48,21 @@ export const FloatingActionMenu: React.FC<FloatingActionMenuProps> = ({
       title: tr.addExercise,
       sub: tr.addExerciseSub,
       iconBg: 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900',
-      icon: <Activity className="w-5 h-5" />,
+      icon: <Activity className="w-6 h-6" />,
     },
     {
       id: 'saved',
       title: tr.savedFoods,
       sub: tr.savedFoodsSub,
       iconBg: 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-500',
-      icon: <Bookmark className="w-5 h-5 fill-emerald-500" />,
+      icon: <Bookmark className="w-6 h-6 fill-emerald-500" />,
     },
     {
       id: 'search',
       title: tr.searchFood,
       sub: tr.searchFoodSub,
       iconBg: 'bg-amber-50 dark:bg-amber-500/20 text-amber-500',
-      icon: <Search className="w-5 h-5" />,
+      icon: <Search className="w-6 h-6" />,
     },
     {
       id: 'chat',
@@ -70,7 +70,7 @@ export const FloatingActionMenu: React.FC<FloatingActionMenuProps> = ({
       sub: tr.aiChatSub,
       aiBadge: true,
       iconBg: 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900',
-      icon: <Sparkles className="w-5 h-5" />,
+      icon: <Sparkles className="w-6 h-6" />,
     },
     {
       id: 'text',
@@ -78,7 +78,7 @@ export const FloatingActionMenu: React.FC<FloatingActionMenuProps> = ({
       sub: tr.textAnalysisSub,
       aiBadge: true,
       iconBg: 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900',
-      icon: <MessageSquareText className="w-5 h-5" />,
+      icon: <MessageSquareText className="w-6 h-6" />,
     },
     {
       id: 'photo',
@@ -86,7 +86,7 @@ export const FloatingActionMenu: React.FC<FloatingActionMenuProps> = ({
       sub: tr.photoAnalysisSub,
       aiBadge: true,
       iconBg: 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900',
-      icon: <ScanLine className="w-5 h-5" />,
+      icon: <ScanLine className="w-6 h-6" />,
     },
   ];
 
@@ -96,7 +96,7 @@ export const FloatingActionMenu: React.FC<FloatingActionMenuProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[330px] space-y-2.5 animate-float-up"
+        className="w-full max-w-[350px] space-y-2.5 animate-float-up"
         onClick={(e) => e.stopPropagation()}
       >
         {items.map((item) => (
@@ -107,17 +107,17 @@ export const FloatingActionMenu: React.FC<FloatingActionMenuProps> = ({
             className="w-full rounded-2xl bg-white dark:bg-[#1A1E26] border border-neutral-200/70 dark:border-neutral-800 px-4 py-3.5 shadow-xl flex items-center gap-3.5 text-left hover:scale-[1.01] active:scale-[0.99] transition"
           >
             <div
-              className={`w-11 h-11 rounded-full shrink-0 flex items-center justify-center ${item.iconBg}`}
+              className={`w-12 h-12 rounded-full shrink-0 flex items-center justify-center ${item.iconBg}`}
             >
               {item.icon}
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
-                <span className="font-bold text-[15px] text-neutral-900 dark:text-white truncate">
+                <span className="font-bold text-base text-neutral-900 dark:text-white truncate">
                   {item.title}
                 </span>
                 {item.aiBadge && (
-                  <span className="text-[10px] px-1.5 py-0.5 rounded-md font-bold bg-emerald-50 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-300">
+                  <span className="text-xs px-1.5 py-0.5 rounded-md font-bold bg-emerald-50 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-300">
                     Gemini
                   </span>
                 )}
@@ -126,7 +126,7 @@ export const FloatingActionMenu: React.FC<FloatingActionMenuProps> = ({
                 {item.sub}
               </div>
             </div>
-            <ChevronRight className="w-4 h-4 text-neutral-400 shrink-0" />
+            <ChevronRight className="w-5 h-5 text-neutral-400 shrink-0" />
           </button>
         ))}
       </div>

@@ -137,13 +137,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
     savedFoods.some((f) => f.name.toLowerCase() === name.toLowerCase());
 
   return (
-    <div className="px-5 pt-4 pb-28 space-y-5">
+    <div className="px-4 pt-4 pb-28 space-y-5">
       {/* Top Header (Screenshot 4) */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           {/* Green Apple Scan Logo */}
-          <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 flex items-center justify-center relative">
-            <svg viewBox="0 0 28 28" className="w-6 h-6 text-emerald-500" fill="none">
+          <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 flex items-center justify-center relative">
+            <svg viewBox="0 0 28 28" className="w-7 h-7 text-emerald-500" fill="none">
               <path
                 d="M4 9V6a2 2 0 0 1 2-2h3M19 4h3a2 2 0 0 1 2 2v3M24 19v3a2 2 0 0 1-2 2h-3M9 24H6a2 2 0 0 1-2-2v-3"
                 stroke="currentColor"
@@ -159,12 +159,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
               />
             </svg>
           </div>
-          <span className="text-[24px] font-extrabold tracking-tight">{tr.appName}</span>
+          <span className="text-[1.65rem] font-extrabold tracking-tight">{tr.appName}</span>
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="px-2.5 py-1.5 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-bold flex items-center gap-1">
-            <Flame className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+          <div className="px-3 py-1.5 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 text-sm font-bold flex items-center gap-1">
+            <Flame className="w-4 h-4 fill-amber-500 text-amber-500" />
             <span>{streakCount}</span>
           </div>
         </div>
@@ -182,14 +182,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
               className="flex flex-col items-center gap-1.5 py-1 group"
             >
               <span
-                className={`text-[11px] font-semibold tracking-wide ${
+                className={`text-xs font-semibold tracking-wide ${
                   selected ? 'text-neutral-900 dark:text-white' : 'text-neutral-400'
                 }`}
               >
                 {day.dayShort}
               </span>
               <div
-                className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold transition relative ${
+                className={`w-full max-w-[44px] aspect-square rounded-full flex items-center justify-center text-base font-bold transition relative ${
                   selected
                     ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 shadow-sm'
                     : 'border border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 group-hover:border-neutral-400'
@@ -228,7 +228,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             {/* Main Remaining Calories Card */}
             <div className="rounded-3xl bg-white dark:bg-[#161920] border border-neutral-200/80 dark:border-neutral-800 p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] flex items-center justify-between">
               <div>
-                <div className="text-sm font-medium text-neutral-500 dark:text-neutral-400 mb-1">
+                <div className="text-base font-medium text-neutral-500 dark:text-neutral-400 mb-1">
                   {isOverCalories
                     ? isTr
                       ? 'Hedef Aşıldı'
@@ -236,7 +236,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     : tr.remainingCalories}
                 </div>
                 <div
-                  className={`text-[42px] leading-none font-extrabold tracking-tight ${
+                  className={`text-[2.75rem] leading-none font-extrabold tracking-tight ${
                     isOverCalories ? 'text-rose-500' : ''
                   }`}
                 >
@@ -245,7 +245,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     : formatNumber(remainingCalories, language)}
                 </div>
                 {(totals.consumedCal > 0 || totals.burnedCal > 0) && (
-                  <div className="text-xs text-neutral-400 mt-2 flex items-center gap-2">
+                  <div className="text-sm text-neutral-400 mt-2 flex items-center gap-2">
                     <span>
                       {tr.consumed}: <strong className="text-neutral-700 dark:text-neutral-200">{totals.consumedCal}</strong>
                     </span>
@@ -283,7 +283,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   />
                 </svg>
                 <Flame
-                  className={`w-6 h-6 absolute ${
+                  className={`w-7 h-7 absolute ${
                     isOverCalories
                       ? 'text-rose-500 fill-rose-500'
                       : 'text-neutral-900 dark:text-white fill-neutral-900 dark:fill-white'
@@ -295,16 +295,16 @@ export const HomeView: React.FC<HomeViewProps> = ({
             {/* 3 Macro Cards */}
             <div className="grid grid-cols-3 gap-2.5">
               {/* Protein */}
-              <div className="rounded-2xl bg-white dark:bg-[#161920] border border-neutral-200/80 dark:border-neutral-800 p-3.5 shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
-                <div className="text-center text-xl mb-2">🍗</div>
-                <div className="text-xl font-extrabold text-center tracking-tight">
+              <div className="rounded-2xl bg-white dark:bg-[#161920] border border-neutral-200/80 dark:border-neutral-800 p-3 shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
+                <div className="text-center text-2xl mb-2">🍗</div>
+                <div className="text-2xl font-extrabold text-center tracking-tight">
                   {Math.round(remProtein)}g
                 </div>
-                <div className="text-[11px] text-neutral-500 dark:text-neutral-400 text-center truncate mt-0.5 mb-2.5">
+                <div className="text-xs text-neutral-500 dark:text-neutral-400 text-center truncate mt-0.5 mb-2.5">
                   {tr.proteinLeft}
                 </div>
-                <div className="text-[11px] text-neutral-400 mb-1">{proteinPct}%</div>
-                <div className="h-1.5 w-full rounded-full bg-rose-100 dark:bg-rose-500/20 overflow-hidden">
+                <div className="text-xs text-neutral-400 mb-1">{proteinPct}%</div>
+                <div className="h-2 w-full rounded-full bg-rose-100 dark:bg-rose-500/20 overflow-hidden">
                   <div
                     className="h-full rounded-full bg-rose-400 transition-all duration-300"
                     style={{ width: `${proteinPct}%` }}
@@ -313,16 +313,16 @@ export const HomeView: React.FC<HomeViewProps> = ({
               </div>
 
               {/* Carbs */}
-              <div className="rounded-2xl bg-white dark:bg-[#161920] border border-neutral-200/80 dark:border-neutral-800 p-3.5 shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
-                <div className="text-center text-xl mb-2">🌾</div>
-                <div className="text-xl font-extrabold text-center tracking-tight">
+              <div className="rounded-2xl bg-white dark:bg-[#161920] border border-neutral-200/80 dark:border-neutral-800 p-3 shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
+                <div className="text-center text-2xl mb-2">🌾</div>
+                <div className="text-2xl font-extrabold text-center tracking-tight">
                   {Math.round(remCarbs)}g
                 </div>
-                <div className="text-[11px] text-neutral-500 dark:text-neutral-400 text-center truncate mt-0.5 mb-2.5">
+                <div className="text-xs text-neutral-500 dark:text-neutral-400 text-center truncate mt-0.5 mb-2.5">
                   {tr.carbsLeft}
                 </div>
-                <div className="text-[11px] text-neutral-400 mb-1">{carbsPct}%</div>
-                <div className="h-1.5 w-full rounded-full bg-amber-100 dark:bg-amber-500/20 overflow-hidden">
+                <div className="text-xs text-neutral-400 mb-1">{carbsPct}%</div>
+                <div className="h-2 w-full rounded-full bg-amber-100 dark:bg-amber-500/20 overflow-hidden">
                   <div
                     className="h-full rounded-full bg-amber-400 transition-all duration-300"
                     style={{ width: `${carbsPct}%` }}
@@ -331,16 +331,16 @@ export const HomeView: React.FC<HomeViewProps> = ({
               </div>
 
               {/* Fat */}
-              <div className="rounded-2xl bg-white dark:bg-[#161920] border border-neutral-200/80 dark:border-neutral-800 p-3.5 shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
-                <div className="text-center text-xl mb-2">🧈</div>
-                <div className="text-xl font-extrabold text-center tracking-tight">
+              <div className="rounded-2xl bg-white dark:bg-[#161920] border border-neutral-200/80 dark:border-neutral-800 p-3 shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
+                <div className="text-center text-2xl mb-2">🧈</div>
+                <div className="text-2xl font-extrabold text-center tracking-tight">
                   {Math.round(remFat)}g
                 </div>
-                <div className="text-[11px] text-neutral-500 dark:text-neutral-400 text-center truncate mt-0.5 mb-2.5">
+                <div className="text-xs text-neutral-500 dark:text-neutral-400 text-center truncate mt-0.5 mb-2.5">
                   {tr.fatLeft}
                 </div>
-                <div className="text-[11px] text-neutral-400 mb-1">{fatPct}%</div>
-                <div className="h-1.5 w-full rounded-full bg-sky-100 dark:bg-sky-500/20 overflow-hidden">
+                <div className="text-xs text-neutral-400 mb-1">{fatPct}%</div>
+                <div className="h-2 w-full rounded-full bg-sky-100 dark:bg-sky-500/20 overflow-hidden">
                   <div
                     className="h-full rounded-full bg-sky-400 transition-all duration-300"
                     style={{ width: `${fatPct}%` }}
@@ -353,14 +353,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
           {/* Page 2: Water Tracking + Daily Summary */}
           <div className="w-1/2 pl-1 space-y-3">
             <div className="rounded-3xl bg-white dark:bg-[#161920] border border-neutral-200/80 dark:border-neutral-800 p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2.5 mb-3">
                 <div className="flex items-center gap-2.5">
                   <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-blue-500/15 text-blue-500 flex items-center justify-center">
                     <Droplet className="w-5 h-5 fill-blue-500" />
                   </div>
                   <div>
-                    <div className="text-sm font-bold">{tr.waterTracking}</div>
-                    <div className="text-xs text-neutral-500">
+                    <div className="text-base font-bold">{tr.waterTracking}</div>
+                    <div className="text-sm text-neutral-500">
                       {(waterMl / 1000).toFixed(2).replace('.', isTr ? ',' : '.')} /{' '}
                       {String(goals.waterLiters).replace('.', isTr ? ',' : '.')} L ({waterPct}%)
                     </div>
@@ -380,7 +380,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     onClick={() => onAddWater(250)}
                     className="px-3 h-9 rounded-xl bg-blue-500 text-white text-xs font-bold flex items-center gap-1 hover:bg-blue-600 transition"
                   >
-                    <Plus className="w-3.5 h-3.5" /> 250ml
+                    <Plus className="w-4 h-4" /> 250ml
                   </button>
                   <button
                     type="button"
@@ -401,23 +401,23 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
             <div className="rounded-3xl bg-white dark:bg-[#161920] border border-neutral-200/80 dark:border-neutral-800 p-4 grid grid-cols-3 gap-2 text-center">
               <div>
-                <div className="text-[11px] text-neutral-500">{tr.consumed}</div>
+                <div className="text-xs text-neutral-500">{tr.consumed}</div>
                 <div className="text-lg font-extrabold mt-0.5">{totals.consumedCal}</div>
-                <div className="text-[10px] text-neutral-400">kcal</div>
+                <div className="text-xs text-neutral-400">kcal</div>
               </div>
               <div className="border-x border-neutral-100 dark:border-neutral-800">
-                <div className="text-[11px] text-neutral-500">{tr.burned}</div>
+                <div className="text-xs text-neutral-500">{tr.burned}</div>
                 <div className="text-lg font-extrabold text-emerald-500 mt-0.5">
                   {totals.burnedCal}
                 </div>
-                <div className="text-[10px] text-neutral-400">kcal</div>
+                <div className="text-xs text-neutral-400">kcal</div>
               </div>
               <div>
-                <div className="text-[11px] text-neutral-500">{tr.netCalories}</div>
+                <div className="text-xs text-neutral-500">{tr.netCalories}</div>
                 <div className="text-lg font-extrabold mt-0.5">
                   {totals.consumedCal - totals.burnedCal}
                 </div>
-                <div className="text-[10px] text-neutral-400">kcal</div>
+                <div className="text-xs text-neutral-400">kcal</div>
               </div>
             </div>
           </div>
@@ -443,7 +443,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
       {/* Recently Added Section */}
       <div>
-        <h2 className="text-xl font-extrabold tracking-tight mb-3">{tr.recentlyAdded}</h2>
+        <h2 className="text-2xl font-extrabold tracking-tight mb-3">{tr.recentlyAdded}</h2>
 
         {dayEntries.length === 0 ? (
           <button
@@ -454,10 +454,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <div className="w-14 h-14 rounded-2xl border-2 border-dashed border-neutral-300 dark:border-neutral-700 flex items-center justify-center text-neutral-400 group-hover:text-emerald-500 group-hover:border-emerald-400 transition mb-3">
               <Camera className="w-7 h-7" />
             </div>
-            <div className="text-sm font-bold text-neutral-700 dark:text-neutral-200">
+            <div className="text-base font-bold text-neutral-700 dark:text-neutral-200">
               {tr.noEntriesTitle}
             </div>
-            <div className="text-xs text-neutral-400 mt-1 max-w-[260px] leading-relaxed">
+            <div className="text-sm text-neutral-400 mt-1 max-w-[260px] leading-relaxed">
               {tr.noEntriesSub}
             </div>
           </button>
@@ -471,11 +471,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     className="rounded-2xl bg-white dark:bg-[#161920] border border-neutral-200/80 dark:border-neutral-800 p-3.5 flex items-center gap-3"
                   >
                     <div className="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 flex items-center justify-center shrink-0">
-                      <Dumbbell className="w-5 h-5" />
+                      <Dumbbell className="w-6 h-6" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="font-bold text-sm truncate">{entry.name}</div>
-                      <div className="text-xs text-neutral-500 mt-0.5">
+                      <div className="font-bold text-base truncate">{entry.name}</div>
+                      <div className="text-sm text-neutral-500 mt-0.5">
                         {entry.durationMin} {isTr ? 'dk' : 'min'} ·{' '}
                         <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
                           -{entry.caloriesBurned} kcal
@@ -488,7 +488,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       className="p-2 text-neutral-400 hover:text-rose-500 transition"
                       aria-label={tr.delete}
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="w-5 h-5" />
                     </button>
                   </div>
                 );
@@ -507,18 +507,18 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       className="w-14 h-14 rounded-2xl object-cover shrink-0 border border-neutral-200 dark:border-neutral-700"
                     />
                   ) : (
-                    <div className="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0 text-xl">
+                    <div className="w-14 h-14 rounded-2xl bg-amber-50 dark:bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0 text-2xl">
                       🍽️
                     </div>
                   )}
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <div className="font-bold text-sm truncate">{entry.name}</div>
-                      <div className="text-sm font-extrabold shrink-0">{entry.calories} kcal</div>
+                      <div className="font-bold text-base truncate">{entry.name}</div>
+                      <div className="text-base font-extrabold shrink-0">{entry.calories} kcal</div>
                     </div>
-                    <div className="text-[11px] text-neutral-400 truncate">{entry.portionLabel}</div>
-                    <div className="flex items-center gap-2 mt-1.5 text-[11px] font-semibold">
+                    <div className="text-xs text-neutral-400 truncate">{entry.portionLabel}</div>
+                    <div className="flex items-center gap-1.5 mt-1.5 text-xs font-semibold">
                       <span className="px-2 py-0.5 rounded-md bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300">
                         P {entry.proteinG}g
                       </span>
@@ -550,7 +550,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       }`}
                       title={tr.savedFoods}
                     >
-                      <Bookmark className={`w-4 h-4 ${saved ? 'fill-emerald-500' : ''}`} />
+                      <Bookmark className={`w-5 h-5 ${saved ? 'fill-emerald-500' : ''}`} />
                     </button>
                     <button
                       type="button"
@@ -559,7 +559,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       aria-label={isTr ? 'Düzenle' : 'Edit'}
                       title={isTr ? 'Düzenle' : 'Edit'}
                     >
-                      <Pencil className="w-4 h-4" />
+                      <Pencil className="w-5 h-5" />
                     </button>
                   </div>
                 </div>

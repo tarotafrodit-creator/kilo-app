@@ -319,8 +319,8 @@ export function App() {
                   : 'text-neutral-400 hover:text-neutral-600'
               }`}
             >
-              <Home className={`w-5 h-5 ${activeTab === 'home' ? 'stroke-[2.5]' : ''}`} />
-              <span className="text-[11px] font-bold">{tr.home}</span>
+              <Home className={`w-6 h-6 ${activeTab === 'home' ? 'stroke-[2.5]' : ''}`} />
+              <span className="text-xs font-bold">{tr.home}</span>
             </button>
 
             <button
@@ -335,8 +335,8 @@ export function App() {
                   : 'text-neutral-400 hover:text-neutral-600'
               }`}
             >
-              <BarChart3 className={`w-5 h-5 ${activeTab === 'progress' ? 'stroke-[2.5]' : ''}`} />
-              <span className="text-[11px] font-bold">{tr.progress}</span>
+              <BarChart3 className={`w-6 h-6 ${activeTab === 'progress' ? 'stroke-[2.5]' : ''}`} />
+              <span className="text-xs font-bold">{tr.progress}</span>
             </button>
 
             <button
@@ -351,8 +351,8 @@ export function App() {
                   : 'text-neutral-400 hover:text-neutral-600'
               }`}
             >
-              <Settings className={`w-5 h-5 ${activeTab === 'settings' ? 'stroke-[2.5]' : ''}`} />
-              <span className="text-[11px] font-bold">{tr.settings}</span>
+              <Settings className={`w-6 h-6 ${activeTab === 'settings' ? 'stroke-[2.5]' : ''}`} />
+              <span className="text-xs font-bold">{tr.settings}</span>
             </button>
           </div>
 
@@ -364,7 +364,7 @@ export function App() {
             aria-label="Hızlı Ekle"
           >
             <Plus
-              className={`w-7 h-7 transition-transform duration-200 ${
+              className={`w-8 h-8 transition-transform duration-200 ${
                 menuOpen ? 'rotate-45' : ''
               }`}
             />
