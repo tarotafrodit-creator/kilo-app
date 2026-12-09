@@ -11,6 +11,7 @@ import {
   upsertUserAppState,
 } from './services/supabase';
 import { AuthScreen } from './components/AuthScreen';
+import { WelcomeScreen } from './components/WelcomeScreen';
 import { OnboardingWizard } from './components/OnboardingWizard';
 import { HomeView } from './components/HomeView';
 import { ProgressView } from './components/ProgressView';
@@ -50,6 +51,7 @@ export function App() {
   const [guestMode, setGuestMode] = useState<boolean>(
     () => localStorage.getItem('kilo_guest_mode') === '1'
   );
+  const [authStep, setAuthStep] = useState<'welcome' | 'login' | 'signup'>('welcome');
   const [authReady, setAuthReady] = useState<boolean>(!supabase);
   const [cloudSynced, setCloudSynced] = useState<boolean>(false);
   const [syncError, setSyncError] = useState<string | null>(null);
@@ -151,9 +153,22 @@ export function App() {
   }
 
   if (supabase && !userId && !guestMode) {
+    if (authStep === 'welcome') {
+      return (
+        <WelcomeScreen
+          language={state.settings.language}
+          onChangeLanguage={(lang) => updateSettings({ language: lang })}
+          onStart={() => setAuthStep('signup')}
+          onSignIn={() => setAuthStep('login')}
+        />
+      );
+    }
+
     return (
       <AuthScreen
         language={state.settings.language}
+        initialMode={authStep}
+        onBack={() => setAuthStep('welcome')}
         onContinueGuest={() => {
           localStorage.setItem('kilo_guest_mode', '1');
           setGuestMode(true);
@@ -232,6 +247,7 @@ export function App() {
               onSignOut={async () => {
                 if (supabase) await supabase.auth.signOut();
                 localStorage.removeItem('kilo_guest_mode');
+                setAuthStep('welcome');
                 setGuestMode(false);
               }}
               onDeleteAccount={
@@ -240,6 +256,7 @@ export function App() {
                       await deleteUserAccountAndData(userId);
                       localStorage.removeItem('kilo_guest_mode');
                       resetAllData();
+                      setAuthStep('welcome');
                       setGuestMode(false);
                     }
                   : undefined

@@ -41,3 +41,16 @@
 .animate-fade-in {
   animation: fadeIn 0.2s ease-out forwards;
 }
+
+@keyframes scanSweep {
+  0%, 100% {
+    top: 14%;
+  }
+  50% {
+    top: 84%;
+  }
+}
+
+.animate-scan-sweep {
+  animation: scanSweep 3.2s ease-in-out infinite;
+}

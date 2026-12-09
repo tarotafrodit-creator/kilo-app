@@ -1,16 +1,23 @@
 import React, { useState } from 'react';
-import { Loader2, Lock, Mail, Sparkles } from 'lucide-react';
+import { ChevronLeft, Loader2, Lock, Mail, Sparkles } from 'lucide-react';
 import { supabase } from '../services/supabase';
 import { Language } from '../types';
 
 interface AuthScreenProps {
   language: Language;
+  initialMode?: 'login' | 'signup';
+  onBack?: () => void;
   onContinueGuest: () => void;
 }
 
-export const AuthScreen: React.FC<AuthScreenProps> = ({ language, onContinueGuest }) => {
+export const AuthScreen: React.FC<AuthScreenProps> = ({
+  language,
+  initialMode = 'login',
+  onBack,
+  onContinueGuest,
+}) => {
   const isTr = language === 'tr';
-  const [mode, setMode] = useState<'login' | 'signup'>('login');
+  const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -72,7 +79,17 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ language, onContinueGues
   return (
     <div className="min-h-screen w-full bg-neutral-100 dark:bg-neutral-950 flex items-center justify-center sm:p-4">
       <div className="w-full max-w-[430px] min-h-screen sm:min-h-[844px] sm:rounded-[40px] bg-white dark:bg-[#0D0F12] text-neutral-900 dark:text-neutral-50 shadow-2xl sm:border border-neutral-200 dark:border-neutral-800 flex flex-col justify-between p-6">
-        <div className="pt-8">
+        <div className="pt-4">
+          {onBack && (
+            <button
+              type="button"
+              onClick={onBack}
+              className="w-10 h-10 mb-4 rounded-full bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center hover:bg-neutral-200 dark:hover:bg-neutral-700 transition"
+              aria-label={isTr ? 'Geri' : 'Back'}
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+          )}
           <div className="flex items-center gap-2.5 mb-6">
             <div className="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 flex items-center justify-center text-emerald-600">
               <Sparkles className="w-6 h-6" />
