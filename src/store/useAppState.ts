@@ -10,6 +10,13 @@ import {
   WeightEntry,
 } from '../types';
 import { calculateNutritionGoals, getTodayKey } from '../utils/calculations';
+import {
+  LIMITS,
+  inRange,
+  sanitizeAppState,
+  sanitizeGoals,
+  sanitizeProfile,
+} from '../utils/validation';
 
 const STORAGE_KEY = 'kilo_app_state_v1';
 
@@ -82,23 +89,20 @@ function loadState(): AppState {
     if (!raw) return createInitialState();
     const parsed = JSON.parse(raw) as Partial<AppState>;
     const initial = createInitialState();
-    const mergedProfile = { ...initial.profile, ...(parsed.profile || {}) };
-    const parsedGoals = { ...initial.goals, ...(parsed.goals || {}) };
+    const mergedProfile = sanitizeProfile({ ...initial.profile, ...(parsed.profile || {}) }, initial.profile);
+    const parsedGoals = sanitizeGoals({ ...initial.goals, ...(parsed.goals || {}) }, initial.goals);
     const syncedGoals = parsedGoals.customOverride
       ? parsedGoals
       : calculateNutritionGoals(mergedProfile);
-    return {
-      ...initial,
-      ...parsed,
-      profile: mergedProfile,
-      goals: syncedGoals,
-      settings: { ...initial.settings, ...(parsed.settings || {}) },
-      entries: Array.isArray(parsed.entries) ? parsed.entries : initial.entries,
-      waterByDate: parsed.waterByDate || initial.waterByDate,
-      savedFoods: Array.isArray(parsed.savedFoods) ? parsed.savedFoods : initial.savedFoods,
-      weightHistory: Array.isArray(parsed.weightHistory) ? parsed.weightHistory : initial.weightHistory,
-      chatMessages: Array.isArray(parsed.chatMessages) ? parsed.chatMessages : initial.chatMessages,
-    };
+    return sanitizeAppState(
+      {
+        ...initial,
+        ...parsed,
+        profile: mergedProfile,
+        goals: syncedGoals,
+      },
+      initial
+    );
   } catch {
     return createInitialState();
   }
@@ -126,7 +130,7 @@ export function useAppState() {
 
   const updateProfile = (patch: Partial<UserProfile>, recalculate = true) => {
     setState((prev) => {
-      const nextProfile = { ...prev.profile, ...patch };
+      const nextProfile = sanitizeProfile({ ...prev.profile, ...patch }, prev.profile);
       // Keep goalType aligned with weight targets if changed
       if (nextProfile.targetWeightKg < nextProfile.currentWeightKg) {
         nextProfile.goalType = 'lose';
@@ -147,8 +151,9 @@ export function useAppState() {
     });
   };
 
-  const completeOnboarding = (finalProfile: UserProfile) => {
+  const completeOnboarding = (rawProfile: UserProfile) => {
     setState((prev) => {
+      const finalProfile = sanitizeProfile(rawProfile, prev.profile);
       const computedGoals = calculateNutritionGoals(finalProfile);
       const today = getTodayKey();
       const hasTodayWeight = prev.weightHistory.some((w) => w.date === today);
@@ -177,7 +182,7 @@ export function useAppState() {
   const updateGoals = (patch: Partial<NutritionGoals>) => {
     setState((prev) => ({
       ...prev,
-      goals: { ...prev.goals, ...patch },
+      goals: sanitizeGoals({ ...prev.goals, ...patch }, prev.goals),
     }));
   };
 
@@ -255,6 +260,7 @@ export function useAppState() {
   };
 
   const addWeightEntry = (weightKg: number, date: string) => {
+    if (!inRange(weightKg, LIMITS.weightKg) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
     setState((prev) => {
       const entry: WeightEntry = {
         id: `w-${Date.now()}`,
@@ -305,7 +311,13 @@ export function useAppState() {
   };
 
   const importState = (next: AppState) => {
-    setState(next);
+    setState((prev) => {
+      const cleaned = sanitizeAppState(next, prev);
+      const goals = cleaned.goals.customOverride
+        ? cleaned.goals
+        : calculateNutritionGoals(cleaned.profile);
+      return { ...cleaned, goals };
+    });
   };
 
   return {

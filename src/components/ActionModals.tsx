@@ -38,6 +38,13 @@ import {
   getTodayKey,
 } from '../utils/calculations';
 import { WheelPicker } from './WheelPicker';
+import {
+  TEXT_LIMITS,
+  goalsProblems,
+  inRange,
+  profileProblems,
+  sanitizeText,
+} from '../utils/validation';
 
 export type ActiveModalType =
   | null
@@ -191,6 +198,16 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
   const weightWhole = Math.floor(totalTenths / 10);
   const weightTenth = totalTenths % 10;
 
+  // Client-side cooldown to stop accidental double-taps / Enter spam hitting the AI API
+  const lastCallRef = useRef(0);
+  const tooSoon = () => {
+    const now = Date.now();
+    if (now - lastCallRef.current < 2000) return true;
+    lastCallRef.current = now;
+    return false;
+  };
+
+
   // Personal / Nutrition / WeightGoal edits
   const [personalDraft, setPersonalDraft] = useState({
     gender: profile.gender,
@@ -258,6 +275,23 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
       setNewWeightDate(getTodayKey());
     }
   }, [modal, profile, goals, editingMeal]);
+
+  const personalErrors = profileProblems(
+    {
+      age: personalDraft.age,
+      heightCm: personalDraft.heightCm,
+    },
+    isTr
+  );
+  const goalsErrors = goalsProblems(goalsDraft, isTr);
+  const weightGoalErrors = profileProblems(
+    {
+      currentWeightKg: weightGoalDraft.currentWeightKg,
+      targetWeightKg: weightGoalDraft.targetWeightKg,
+      weeklyPaceKg: weightGoalDraft.weeklyPaceKg,
+    },
+    isTr
+  );
 
   const weightGoalPreview = useMemo(() => {
     const previewGoals = calculateNutritionGoals({
@@ -348,7 +382,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
   };
 
   const handleRunPhotoAnalysis = async () => {
-    if (!photoBase64) return;
+    if (!photoBase64 || analyzing || tooSoon()) return;
     setAnalyzing(true);
     setAnalysisError('');
     try {
@@ -370,7 +404,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
   };
 
   const handleRunTextAnalysis = async () => {
-    if (!textDesc.trim()) return;
+    if (!textDesc.trim() || analyzing || tooSoon()) return;
     setAnalyzing(true);
     setAnalysisError('');
     try {
@@ -417,7 +451,8 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
   };
 
   const handleSendChat = async (customPrompt?: string) => {
-    const msgText = (customPrompt ?? chatInput).trim();
+    if (chatLoading || tooSoon()) return;
+    const msgText = (customPrompt ?? chatInput).trim().slice(0, TEXT_LIMITS.chat);
     if (!msgText) return;
     setChatError('');
     const userMsg: ChatMessage = {
@@ -601,6 +636,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                     <textarea
                       rows={2}
                       value={photoNote}
+                      maxLength={TEXT_LIMITS.photoNote}
                       onChange={(e) => setPhotoNote(e.target.value)}
                       placeholder={
                         isTr
@@ -723,6 +759,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
               <textarea
                 rows={3}
                 value={textDesc}
+                maxLength={TEXT_LIMITS.mealText}
                 onChange={(e) => setTextDesc(e.target.value)}
                 placeholder={
                   isTr
@@ -946,6 +983,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                 <input
                   type="text"
                   value={chatInput}
+                  maxLength={TEXT_LIMITS.chat}
                   onChange={(e) => setChatInput(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleSendChat()}
                   placeholder={isTr ? 'Ne yemek istersin? Sor...' : 'Ask Kilo AI...'}
@@ -1044,9 +1082,16 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                   <button
                     type="button"
                     onClick={() => {
-                      if (!customFood.name.trim()) return;
+                      const name = sanitizeText(customFood.name, 60);
+                      const valid =
+                        name &&
+                        inRange(customFood.calories, [0, 5000]) &&
+                        inRange(customFood.proteinG, [0, 500]) &&
+                        inRange(customFood.carbsG, [0, 800]) &&
+                        inRange(customFood.fatG, [0, 500]);
+                      if (!valid) return;
                       handleLogCatalogFood(
-                        { id: `custom-${Date.now()}`, ...customFood },
+                        { id: `custom-${Date.now()}`, ...customFood, name },
                         'search'
                       );
                     }}
@@ -1363,13 +1408,22 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                   <option value="extreme">{isTr ? 'Aşırı Hareketli' : 'Extreme'}</option>
                 </select>
               </div>
+              {personalErrors.length > 0 && (
+                <div className="text-xs font-semibold text-rose-500 space-y-0.5">
+                  {personalErrors.map((m) => (
+                    <div key={m}>⚠️ {m}</div>
+                  ))}
+                </div>
+              )}
               <button
                 type="button"
+                disabled={personalErrors.length > 0}
                 onClick={() => {
+                  if (personalErrors.length > 0) return;
                   onUpdateProfile(personalDraft, true);
                   onClose();
                 }}
-                className="w-full py-3.5 rounded-2xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-bold text-sm"
+                className="w-full py-3.5 rounded-2xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-bold text-sm disabled:opacity-40"
               >
                 {tr.save}
               </button>
@@ -1429,6 +1483,13 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                   />
                 </div>
               </div>
+              {goalsErrors.length > 0 && (
+                <div className="text-xs font-semibold text-rose-500 space-y-0.5">
+                  {goalsErrors.map((m) => (
+                    <div key={m}>⚠️ {m}</div>
+                  ))}
+                </div>
+              )}
               <div className="flex gap-2">
                 <button
                   type="button"
@@ -1442,11 +1503,13 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                 </button>
                 <button
                   type="button"
+                  disabled={goalsErrors.length > 0}
                   onClick={() => {
+                    if (goalsErrors.length > 0) return;
                     onUpdateGoals({ ...goalsDraft, customOverride: true });
                     onClose();
                   }}
-                  className="flex-1 py-3 rounded-2xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-bold"
+                  className="flex-1 py-3 rounded-2xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-bold disabled:opacity-40"
                 >
                   {tr.save}
                 </button>
@@ -1576,13 +1639,22 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                 </div>
               </div>
 
+              {weightGoalErrors.length > 0 && (
+                <div className="text-xs font-semibold text-rose-500 space-y-0.5">
+                  {weightGoalErrors.map((m) => (
+                    <div key={m}>⚠️ {m}</div>
+                  ))}
+                </div>
+              )}
               <button
                 type="button"
+                disabled={weightGoalErrors.length > 0}
                 onClick={() => {
+                  if (weightGoalErrors.length > 0) return;
                   onUpdateProfile(weightGoalDraft, true);
                   onClose();
                 }}
-                className="w-full py-3.5 rounded-2xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-bold text-sm"
+                className="w-full py-3.5 rounded-2xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-bold text-sm disabled:opacity-40"
               >
                 {tr.save}
               </button>
@@ -1742,12 +1814,13 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                   onClick={() => {
                     onUpdateEntry({
                       ...editingMeal,
-                      name: editMealDraft.name.trim() || editingMeal.name,
-                      portionLabel: editMealDraft.portionLabel.trim() || editingMeal.portionLabel,
-                      calories: Math.max(0, Math.round(Number(editMealDraft.calories) || 0)),
-                      proteinG: Math.max(0, Math.round(Number(editMealDraft.proteinG) || 0)),
-                      carbsG: Math.max(0, Math.round(Number(editMealDraft.carbsG) || 0)),
-                      fatG: Math.max(0, Math.round(Number(editMealDraft.fatG) || 0)),
+                      name: sanitizeText(editMealDraft.name, 80) || editingMeal.name,
+                      portionLabel:
+                        sanitizeText(editMealDraft.portionLabel, 60) || editingMeal.portionLabel,
+                      calories: Math.min(5000, Math.max(0, Math.round(Number(editMealDraft.calories) || 0))),
+                      proteinG: Math.min(500, Math.max(0, Math.round(Number(editMealDraft.proteinG) || 0))),
+                      carbsG: Math.min(800, Math.max(0, Math.round(Number(editMealDraft.carbsG) || 0))),
+                      fatG: Math.min(500, Math.max(0, Math.round(Number(editMealDraft.fatG) || 0))),
                     });
                     onClose();
                   }}

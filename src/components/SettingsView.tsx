@@ -162,7 +162,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               <div className="flex items-center gap-2">
                 <input
                   type="text"
-                  value={nameDraft}
+                  value={nameDraft} maxLength={40}
                   onChange={(e) => setNameDraft(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleSaveName()}
                   autoFocus
