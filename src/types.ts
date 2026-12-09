@@ -47,7 +47,7 @@ export interface FoodEntry {
   carbsG: number;
   fatG: number;
   imageDataUrl?: string;
-  source: 'photo' | 'text' | 'search' | 'saved' | 'chat';
+  source: 'photo' | 'text' | 'search' | 'saved' | 'chat' | 'barcode';
   notes?: string;
 }
 

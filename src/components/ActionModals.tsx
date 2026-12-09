@@ -38,6 +38,7 @@ import {
   getTodayKey,
 } from '../utils/calculations';
 import { WheelPicker } from './WheelPicker';
+import { BarcodeModalContent } from './BarcodeModalContent';
 import {
   TEXT_LIMITS,
   goalsProblems,
@@ -49,6 +50,7 @@ import {
 export type ActiveModalType =
   | null
   | 'photo'
+  | 'barcode'
   | 'text'
   | 'chat'
   | 'search'
@@ -68,6 +70,7 @@ interface ActionModalsProps {
   selectedDate: string;
   editingMeal: FoodEntry | null;
   onClose: () => void;
+  onSwitchModal?: (next: ActiveModalType) => void;
   onAddEntry: (entry: DailyLogEntry) => void;
   onUpdateEntry: (entry: DailyLogEntry) => void;
   onRemoveEntry: (id: string) => void;
@@ -121,6 +124,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
   selectedDate,
   editingMeal,
   onClose,
+  onSwitchModal,
   onAddEntry,
   onUpdateEntry,
   onRemoveEntry,
@@ -514,6 +518,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
 
   const modalTitleMap: Record<Exclude<ActiveModalType, null>, string> = {
     photo: tr.photoAnalysis,
+    barcode: tr.barcodeScan,
     text: tr.textAnalysis,
     chat: tr.aiChat,
     search: tr.searchFood,
@@ -552,6 +557,17 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
 
         {/* Sheet Body */}
         <div className="flex-1 overflow-y-auto p-5 space-y-4 no-scrollbar">
+          {/* 0. BARCODE SCANNER */}
+          {modal === 'barcode' && (
+            <BarcodeModalContent
+              language={settings.language}
+              selectedDate={selectedDate}
+              onAddEntry={onAddEntry}
+              onClose={onClose}
+              onSwitchToPhoto={() => onSwitchModal?.('photo')}
+            />
+          )}
+
           {/* 1. PHOTO ANALYSIS */}
           {modal === 'photo' && (
             <>

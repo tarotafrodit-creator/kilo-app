@@ -4,6 +4,7 @@ import {
   Bookmark,
   ChevronRight,
   MessageSquareText,
+  ScanBarcode,
   ScanLine,
   Search,
   Sparkles,
@@ -17,6 +18,7 @@ export type QuickActionType =
   | 'search'
   | 'chat'
   | 'text'
+  | 'barcode'
   | 'photo';
 
 interface FloatingActionMenuProps {
@@ -79,6 +81,13 @@ export const FloatingActionMenu: React.FC<FloatingActionMenuProps> = ({
       aiBadge: true,
       iconBg: 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900',
       icon: <MessageSquareText className="w-6 h-6" />,
+    },
+    {
+      id: 'barcode',
+      title: tr.barcodeScan,
+      sub: tr.barcodeScanSub,
+      iconBg: 'bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400',
+      icon: <ScanBarcode className="w-6 h-6" />,
     },
     {
       id: 'photo',

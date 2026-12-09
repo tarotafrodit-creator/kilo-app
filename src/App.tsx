@@ -355,6 +355,7 @@ export function App() {
             setActiveModal(null);
             setEditingMeal(null);
           }}
+          onSwitchModal={setActiveModal}
           onAddEntry={addEntry}
           onUpdateEntry={updateEntry}
           onRemoveEntry={removeEntry}
