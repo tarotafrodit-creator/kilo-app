@@ -3,7 +3,6 @@ import {
   Camera,
   Check,
   ChevronRight,
-  Download,
   Globe,
   Moon,
   Paintbrush,
@@ -16,7 +15,6 @@ import {
   Target,
   Trash2,
   TrendingUp,
-  Upload,
   User,
 } from 'lucide-react';
 import {
@@ -34,7 +32,6 @@ interface SettingsViewProps {
   state: AppState;
   userEmail?: string | null;
   syncError?: string | null;
-  onSyncNow?: () => Promise<boolean>;
   onSignOut?: () => void;
   onDeleteAccount?: () => Promise<void>;
   onOpenAuth?: () => void;
@@ -44,7 +41,6 @@ interface SettingsViewProps {
   onUpdateSettings: (patch: Partial<AppSettings>) => void;
   onRemoveWeightEntry: (id: string) => void;
   onResetAll: () => void;
-  onImportState: (next: AppState) => void;
   onOpenModal: (modal: 'personal' | 'nutrition' | 'weightGoal' | 'weightHistory' | 'about') => void;
 }
 
@@ -52,14 +48,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   state,
   userEmail,
   syncError,
-  onSyncNow,
   onSignOut,
   onDeleteAccount,
   onOpenAuth,
   onUpdateProfile,
   onUpdateSettings,
   onResetAll,
-  onImportState,
   onOpenModal,
 }) => {
   const { profile, settings } = state;
@@ -71,10 +65,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [confirmReset, setConfirmReset] = useState(false);
   const [confirmDeleteAccount, setConfirmDeleteAccount] = useState(false);
   const [deletingAccount, setDeletingAccount] = useState(false);
-  const [syncMsg, setSyncMsg] = useState('');
 
   const avatarInputRef = useRef<HTMLInputElement>(null);
-  const importInputRef = useRef<HTMLInputElement>(null);
 
   const handleSaveName = () => {
     onUpdateProfile({ name: nameDraft.trim() }, false);
@@ -91,33 +83,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       }
     };
     reader.readAsDataURL(file);
-  };
-
-  const handleExportJson = () => {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `kilo-yedek-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  const handleImportJson = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const parsed = JSON.parse(String(reader.result)) as AppState;
-        if (parsed && parsed.profile && parsed.goals) {
-          onImportState(parsed);
-        }
-      } catch {
-        // ignore invalid json
-      }
-    };
-    reader.readAsText(file);
   };
 
   return (
@@ -202,28 +167,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400 truncate max-w-full">
                       ☁️ {userEmail}
                     </span>
-                    {onSyncNow && (
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          setSyncMsg('');
-                          const ok = await onSyncNow();
-                          setSyncMsg(
-                            ok
-                              ? isTr
-                                ? 'Kaydedildi!'
-                                : 'Synced!'
-                              : isTr
-                                ? 'Hata!'
-                                : 'Error!'
-                          );
-                          window.setTimeout(() => setSyncMsg(''), 2500);
-                        }}
-                        className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline"
-                      >
-                        {syncMsg || (isTr ? 'Eşitle' : 'Sync')}
-                      </button>
-                    )}
                     {onSignOut && (
                       <button
                         type="button"
@@ -430,32 +373,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           {tr.dataAndPrivacy}
         </div>
         <div className="rounded-3xl bg-white dark:bg-[#161920] border border-neutral-200/80 dark:border-neutral-800 divide-y divide-neutral-100 dark:divide-neutral-800 overflow-hidden shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
-          <div className="px-4 py-3.5 flex items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={handleExportJson}
-              className="flex-1 py-2.5 px-3 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-sm font-bold flex items-center justify-center gap-1.5 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition"
-            >
-              <Download className="w-4 h-4" />
-              <span>{isTr ? 'Yedeği İndir' : 'Export JSON'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => importInputRef.current?.click()}
-              className="flex-1 py-2.5 px-3 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-sm font-bold flex items-center justify-center gap-1.5 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition"
-            >
-              <Upload className="w-4 h-4" />
-              <span>{isTr ? 'Yedekten Yükle' : 'Import JSON'}</span>
-            </button>
-            <input
-              ref={importInputRef}
-              type="file"
-              accept="application/json"
-              className="hidden"
-              onChange={handleImportJson}
-            />
-          </div>
-
           {!confirmReset ? (
             <button
               type="button"

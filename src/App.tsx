@@ -253,15 +253,6 @@ export function App() {
               state={state}
               userEmail={userEmail}
               syncError={syncError}
-              onSyncNow={
-                userId
-                  ? async () => {
-                      const res = await upsertUserAppState(userId, state);
-                      setSyncError(res.ok ? null : res.error || 'Sync failed');
-                      return res.ok;
-                    }
-                  : undefined
-              }
               onSignOut={async () => {
                 if (supabase) await supabase.auth.signOut();
                 localStorage.removeItem('kilo_guest_mode');
@@ -290,7 +281,6 @@ export function App() {
               onUpdateSettings={updateSettings}
               onRemoveWeightEntry={removeWeightEntry}
               onResetAll={resetAllData}
-              onImportState={importState}
               onOpenModal={(m) => setActiveModal(m)}
             />
           )}
