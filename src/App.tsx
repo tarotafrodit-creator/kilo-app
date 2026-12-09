@@ -4,7 +4,12 @@ import { FoodEntry, MainTab } from './types';
 import { useAppState } from './store/useAppState';
 import { t } from './i18n/translations';
 import { computeStreak, getTodayKey } from './utils/calculations';
-import { fetchUserAppState, supabase, upsertUserAppState } from './services/supabase';
+import {
+  deleteUserAccountAndData,
+  fetchUserAppState,
+  supabase,
+  upsertUserAppState,
+} from './services/supabase';
 import { AuthScreen } from './components/AuthScreen';
 import { OnboardingWizard } from './components/OnboardingWizard';
 import { HomeView } from './components/HomeView';
@@ -229,6 +234,16 @@ export function App() {
                 localStorage.removeItem('kilo_guest_mode');
                 setGuestMode(false);
               }}
+              onDeleteAccount={
+                userId
+                  ? async () => {
+                      await deleteUserAccountAndData(userId);
+                      localStorage.removeItem('kilo_guest_mode');
+                      resetAllData();
+                      setGuestMode(false);
+                    }
+                  : undefined
+              }
               onOpenAuth={() => {
                 localStorage.removeItem('kilo_guest_mode');
                 setGuestMode(false);

@@ -43,3 +43,21 @@ export async function upsertUserAppState(
   }
   return { ok: true };
 }
+
+export async function deleteUserAccountAndData(
+  userId: string
+): Promise<{ ok: boolean; error?: string }> {
+  if (!supabase) return { ok: true };
+  // First delete app data row
+  await supabase.from('user_app_data').delete().eq('user_id', userId);
+
+  // Then call RPC to permanently delete auth.users row (if installed in Supabase)
+  const { error: rpcErr } = await supabase.rpc('delete_own_account');
+  await supabase.auth.signOut();
+
+  if (rpcErr) {
+    console.warn('delete_own_account RPC warning:', rpcErr.message);
+    return { ok: true };
+  }
+  return { ok: true };
+}

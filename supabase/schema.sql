@@ -33,3 +33,26 @@ create policy "Users can update own data"
   to authenticated
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
+
+drop policy if exists "Users can delete own data" on public.user_app_data;
+create policy "Users can delete own data"
+  on public.user_app_data
+  for delete
+  to authenticated
+  using (auth.uid() = user_id);
+
+-- Play Store uyumlu kalıcı hesap silme fonksiyonu
+create or replace function public.delete_own_account()
+returns void
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+begin
+  delete from public.user_app_data where user_id = auth.uid();
+  delete from auth.users where id = auth.uid();
+end;
+$$;
+
+revoke all on function public.delete_own_account() from public;
+grant execute on function public.delete_own_account() to authenticated;

@@ -11,6 +11,7 @@ import {
   RotateCcw,
   Ruler,
   Scale,
+  Shield,
   Sun,
   Target,
   Trash2,
@@ -35,6 +36,7 @@ interface SettingsViewProps {
   syncError?: string | null;
   onSyncNow?: () => Promise<boolean>;
   onSignOut?: () => void;
+  onDeleteAccount?: () => Promise<void>;
   onOpenAuth?: () => void;
   onUpdateProfile: (patch: Partial<UserProfile>, recalc?: boolean) => void;
   onUpdateGoals: (patch: Partial<NutritionGoals>) => void;
@@ -52,6 +54,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   syncError,
   onSyncNow,
   onSignOut,
+  onDeleteAccount,
   onOpenAuth,
   onUpdateProfile,
   onUpdateSettings,
@@ -66,6 +69,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState(profile.name);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [confirmDeleteAccount, setConfirmDeleteAccount] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
   const [syncMsg, setSyncMsg] = useState('');
 
   const avatarInputRef = useRef<HTMLInputElement>(null);
@@ -494,7 +499,95 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </div>
             </div>
           )}
+
+          {userEmail && onDeleteAccount && (
+            !confirmDeleteAccount ? (
+              <button
+                type="button"
+                onClick={() => setConfirmDeleteAccount(true)}
+                className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-rose-50/40 dark:hover:bg-rose-500/10 transition"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 flex items-center justify-center shrink-0">
+                    <Shield className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <div className="font-semibold text-[15px] text-rose-600">
+                      {isTr ? 'Hesabımı Kalıcı Sil' : 'Delete Account Permanently'}
+                    </div>
+                    <div className="text-xs text-neutral-400 leading-snug mt-0.5">
+                      {isTr
+                        ? 'Bulut hesabın ve tüm verilerin kalıcı olarak silinir.'
+                        : 'Permanently removes your cloud account and all data.'}
+                    </div>
+                  </div>
+                </div>
+                <ChevronRight className="w-4 h-4 text-neutral-400 shrink-0" />
+              </button>
+            ) : (
+              <div className="p-4 bg-rose-50 dark:bg-rose-500/10 space-y-2.5">
+                <div className="text-xs font-semibold text-rose-600 dark:text-rose-300">
+                  {isTr
+                    ? 'Hesabınız ve buluttaki tüm verileriniz kalıcı olarak silinecek. Bu işlem geri alınamaz.'
+                    : 'Your account and all cloud data will be permanently deleted. This cannot be undone.'}
+                </div>
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    disabled={deletingAccount}
+                    onClick={() => setConfirmDeleteAccount(false)}
+                    className="px-3 py-1.5 rounded-xl bg-white dark:bg-neutral-800 text-xs font-bold"
+                  >
+                    {tr.cancel}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={deletingAccount}
+                    onClick={async () => {
+                      setDeletingAccount(true);
+                      try {
+                        await onDeleteAccount();
+                      } finally {
+                        setDeletingAccount(false);
+                        setConfirmDeleteAccount(false);
+                      }
+                    }}
+                    className="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold disabled:opacity-50"
+                  >
+                    {deletingAccount
+                      ? isTr
+                        ? 'Siliniyor...'
+                        : 'Deleting...'
+                      : isTr
+                        ? 'Evet, Kalıcı Sil'
+                        : 'Yes, Delete Forever'}
+                  </button>
+                </div>
+              </div>
+            )
+          )}
+
+          <a
+            href="/privacy.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full px-4 py-3.5 flex items-center justify-between hover:bg-neutral-50 dark:hover:bg-neutral-800/40 transition"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-teal-50 dark:bg-teal-500/15 text-teal-600 flex items-center justify-center">
+                <Shield className="w-4 h-4" />
+              </div>
+              <span className="font-semibold text-[15px]">{tr.privacyPolicy}</span>
+            </div>
+            <ChevronRight className="w-4 h-4 text-neutral-400" />
+          </a>
         </div>
+
+        <p className="text-[11px] text-neutral-400 text-center leading-relaxed mt-3 px-2">
+          {isTr
+            ? 'Bilgilendirme: Kilo uygulamasındaki kalori, makro ve yapay zeka analizleri genel bilgilendirme amaçlıdır; tıbbi teşhis veya diyetisyen tavsiyesi yerine geçmez.'
+            : 'Disclaimer: Calorie, macro, and AI estimates in Kilo are for informational purposes only and do not constitute medical advice.'}
+        </p>
       </div>
     </div>
   );

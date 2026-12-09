@@ -6,6 +6,9 @@ dist/
 dist-ssr/
 *.tsbuildinfo
 
+# Native Android studio build folder (regenerate with: npx cap add android)
+android/
+
 # Local environment & API keys (NEVER commit secrets)
 .env
 .env.local

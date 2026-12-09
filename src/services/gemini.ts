@@ -19,22 +19,7 @@ export interface MealAnalysisResult {
   healthNote: string;
 }
 
-const EMBEDDED_GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY || '';
-
-const MODEL_FALLBACK_CHAIN = [
-  'gemini-3.5-flash-lite',
-  'gemini-3.1-flash-lite',
-  'gemini-flash-lite-latest',
-  'gemini-3-flash-preview',
-  'gemini-flash-latest',
-  'gemini-3.8-flash',
-];
-
-function buildGeminiUrl(model: string): string {
-  return `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-    model
-  )}:generateContent?key=${encodeURIComponent(EMBEDDED_GEMINI_API_KEY.trim())}`;
-}
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
 
 async function callGeminiRaw(
   _apiKey: string,
@@ -42,69 +27,28 @@ async function callGeminiRaw(
   payload: Record<string, unknown>,
   expectJson = false
 ): Promise<string> {
-  if (!EMBEDDED_GEMINI_API_KEY.trim()) {
-    throw new Error(
-      'Gemini API anahtarı bulunamadı. Lütfen proje kökünde .env.local dosyası oluşturup VITE_GEMINI_API_KEY değerini tanımlayın.'
-    );
+  const res = await fetch(`${API_BASE}/api/gemini`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ payload, expectJson }),
+  });
+
+  let data: { text?: string; error?: string } = {};
+  try {
+    data = (await res.json()) as { text?: string; error?: string };
+  } catch {
+    // ignore non-json error bodies
   }
 
-  const candidates = MODEL_FALLBACK_CHAIN;
-
-  let lastError = 'Gemini API yanıt vermedi.';
-
-  for (const model of candidates) {
-    try {
-      const res = await fetch(buildGeminiUrl(model), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-
-      if (!res.ok) {
-        let detail = `HTTP ${res.status}`;
-        try {
-          const errJson = await res.json();
-          detail = errJson?.error?.message || detail;
-        } catch {
-          // ignore
-        }
-        lastError = detail;
-        // Retry next model on model-not-found, overload, or rate limit
-        if (res.status === 404 || res.status === 429 || res.status === 503 || res.status === 500) {
-          continue;
-        }
-        throw new Error(detail);
-      }
-
-      const data = await res.json();
-      const parts: { text?: string; thought?: boolean }[] =
-        data?.candidates?.[0]?.content?.parts || [];
-      const text = parts
-        .filter((p) => !p.thought && typeof p.text === 'string')
-        .map((p) => p.text || '')
-        .join('')
-        .trim();
-
-      if (!text) {
-        lastError = 'Gemini API boş yanıt döndürdü.';
-        continue;
-      }
-      if (expectJson) {
-        try {
-          parseJsonResponse(text);
-        } catch (parseErr) {
-          lastError =
-            parseErr instanceof Error ? parseErr.message : 'Geçersiz JSON yanıtı';
-          continue;
-        }
-      }
-      return text;
-    } catch (err) {
-      lastError = err instanceof Error ? err.message : String(err);
-    }
+  if (!res.ok) {
+    throw new Error(data.error || `Sunucu hatası (HTTP ${res.status})`);
   }
 
-  throw new Error(lastError);
+  if (!data.text) {
+    throw new Error('Gemini API boş yanıt döndürdü.');
+  }
+
+  return data.text;
 }
 
 function parseJsonResponse<T>(rawText: string): T {
