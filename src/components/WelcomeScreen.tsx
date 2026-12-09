@@ -19,7 +19,13 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
 
   return (
     <div className="min-h-screen w-full bg-neutral-100 dark:bg-neutral-950 flex items-center justify-center sm:p-4">
-      <div className="w-full max-w-[430px] min-h-screen sm:min-h-[844px] sm:rounded-[40px] bg-white dark:bg-[#0D0F12] text-neutral-900 dark:text-neutral-50 shadow-2xl sm:border border-neutral-200 dark:border-neutral-800 flex flex-col justify-between px-6 pt-5 pb-8 overflow-hidden">
+      <div
+        className="w-full max-w-[430px] min-h-screen sm:min-h-[844px] sm:rounded-[40px] bg-white dark:bg-[#0D0F12] text-neutral-900 dark:text-neutral-50 shadow-2xl sm:border border-neutral-200 dark:border-neutral-800 flex flex-col justify-between px-6 overflow-hidden"
+        style={{
+          paddingTop: 'calc(1.25rem + env(safe-area-inset-top, 0px))',
+          paddingBottom: 'calc(2rem + env(safe-area-inset-bottom, 0px))',
+        }}
+      >
         {/* Top Right Language Selector Pill */}
         <div className="flex justify-end">
           <div className="relative inline-flex items-center">

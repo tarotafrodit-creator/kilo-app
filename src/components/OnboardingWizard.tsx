@@ -237,7 +237,10 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
     <div className="min-h-screen w-full bg-neutral-100 dark:bg-neutral-950 flex items-center justify-center sm:p-4">
       <div className="w-full max-w-[430px] min-h-screen sm:min-h-[844px] sm:max-h-[900px] sm:rounded-[40px] bg-white dark:bg-[#0D0F12] text-neutral-900 dark:text-neutral-50 shadow-2xl sm:border border-neutral-200 dark:border-neutral-800 flex flex-col overflow-hidden relative">
         {/* Top bar with Back & Segmented progress */}
-        <div className="px-5 pt-6 pb-3 flex items-center gap-3">
+        <div
+          className="px-5 pb-3 flex items-center gap-3"
+          style={{ paddingTop: 'calc(1.5rem + env(safe-area-inset-top, 0px))' }}
+        >
           <button
             type="button"
             onClick={handleBack}

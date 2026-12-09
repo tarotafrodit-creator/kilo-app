@@ -215,7 +215,7 @@ export function App() {
     <div className="min-h-screen w-full bg-neutral-100 dark:bg-neutral-950 flex items-center justify-center sm:p-4">
       <div className="w-full max-w-[430px] h-screen sm:h-[844px] sm:max-h-[92vh] sm:rounded-[40px] bg-[#FAFAFB] dark:bg-[#0D0F12] text-neutral-900 dark:text-neutral-50 shadow-2xl sm:border border-neutral-200 dark:border-neutral-800 flex flex-col overflow-hidden relative">
         {/* Main Scrollable Content */}
-        <main className="flex-1 overflow-y-auto no-scrollbar">
+        <main className="flex-1 overflow-y-auto no-scrollbar safe-top">
           {activeTab === 'home' && (
             <HomeView
               selectedDate={selectedDate}
@@ -305,7 +305,7 @@ export function App() {
         />
 
         {/* Bottom Navigation Bar + Floating + Button */}
-        <nav className="absolute bottom-0 inset-x-0 z-40 bg-white/90 dark:bg-[#14171D]/90 backdrop-blur-md border-t border-neutral-200/80 dark:border-neutral-800 px-3 pt-2 pb-5 flex items-center">
+        <nav className="absolute bottom-0 inset-x-0 z-40 bg-white/90 dark:bg-[#14171D]/90 backdrop-blur-md border-t border-neutral-200/80 dark:border-neutral-800 px-3 pt-2 safe-bottom flex items-center">
           <div className="flex-1 grid grid-cols-3 pr-16">
             <button
               type="button"
