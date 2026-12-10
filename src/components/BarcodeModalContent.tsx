@@ -425,6 +425,22 @@ export const BarcodeModalContent: React.FC<BarcodeModalContentProps> = ({
           {error}
         </div>
       )}
+
+      <button
+        type="button"
+        onClick={() => {
+          void stopScanner();
+          onSwitchToPhoto();
+        }}
+        className="w-full py-3 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60 text-xs font-bold text-neutral-600 dark:text-neutral-300 flex items-center justify-center gap-2 hover:border-emerald-500 transition"
+      >
+        <Camera className="w-4 h-4 text-emerald-500" />
+        <span>
+          {isTr
+            ? 'Barkod okunmuyor mu? Etiketin Fotoğrafını Çek (AI)'
+            : "Barcode won't scan? Snap Nutrition Label (AI)"}
+        </span>
+      </button>
     </div>
   );
 };
