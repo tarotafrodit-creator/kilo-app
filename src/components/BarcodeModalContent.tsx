@@ -29,8 +29,14 @@ export const BarcodeModalContent: React.FC<BarcodeModalContentProps> = ({
   const [cameraError, setCameraError] = useState('');
   const [notFoundCode, setNotFoundCode] = useState('');
   const [product, setProduct] = useState<BarcodeProduct | null>(null);
-  const [grams, setGrams] = useState(100);
+  const [gramsInput, setGramsInput] = useState('100');
   const [scanSession, setScanSession] = useState(0);
+
+  const grams = Math.min(2000, Math.max(0, Math.round(Number(gramsInput) || 0)));
+  const setGrams = (val: number) => {
+    const clamped = Math.min(2000, Math.max(0, Math.round(val)));
+    setGramsInput(String(clamped));
+  };
 
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const scanningRef = useRef(false);
@@ -264,14 +270,18 @@ export const BarcodeModalContent: React.FC<BarcodeModalContentProps> = ({
             </span>
             <div className="flex items-center gap-1.5">
               <input
-                type="number"
-                min={1}
-                max={2000}
+                type="text"
                 inputMode="numeric"
-                value={grams}
+                maxLength={4}
+                value={gramsInput}
+                placeholder="100"
                 onChange={(e) => {
-                  const val = Math.max(0, Math.min(2000, Math.round(Number(e.target.value) || 0)));
-                  setGrams(val);
+                  const digits = e.target.value.replace(/\D/g, '');
+                  if (digits === '') {
+                    setGramsInput('');
+                  } else {
+                    setGramsInput(String(Math.min(2000, Number(digits))));
+                  }
                 }}
                 className="w-20 px-2.5 py-1.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-center text-sm font-extrabold"
               />
