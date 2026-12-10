@@ -278,7 +278,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                 <div className="w-10 h-10 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 flex items-center justify-center text-emerald-600">
                   <Sparkles className="w-5 h-5" />
                 </div>
-                <span className="text-xl font-extrabold tracking-tight">Kilo</span>
+                <span className="text-xl font-extrabold tracking-tight">KiloVer</span>
               </div>
 
               <h1 className="text-[28px] font-extrabold leading-tight tracking-tight mb-2">

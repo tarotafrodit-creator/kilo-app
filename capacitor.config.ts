@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.kilo.tracker',
-  appName: 'Kilo',
+  appId: 'com.kilover.app',
+  appName: 'KiloVer',
   webDir: 'dist',
   server: {
     androidScheme: 'https',

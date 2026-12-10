@@ -1,7 +1,7 @@
 {
-  "name": "Kilo — AI Kalori ve Kilo Takibi",
-  "short_name": "Kilo",
-  "description": "Gemini AI destekli kalori, makro, su ve kilo takip uygulaması",
+  "name": "KiloVer — AI Kalori ve Kilo Takibi",
+  "short_name": "KiloVer",
+  "description": "Yapay zeka destekli kalori, makro, su ve kilo takip uygulaması",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#05070A",

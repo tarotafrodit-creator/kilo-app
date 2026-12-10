@@ -131,7 +131,7 @@ export function App() {
     if (!supabase || !Capacitor.isNativePlatform()) return;
     const sb = supabase;
     const listenerPromise = CapApp.addListener('appUrlOpen', async ({ url }) => {
-      if (!url.startsWith('com.kilo.tracker://auth')) return;
+      if (!url.startsWith('com.kilover.app://auth')) return;
       await Browser.close().catch(() => {});
       try {
         const parsed = new URL(url);

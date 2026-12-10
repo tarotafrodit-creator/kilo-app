@@ -4,7 +4,7 @@ import { AppState } from '../types';
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
 const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || '';
 
-export const NATIVE_OAUTH_REDIRECT = 'com.kilo.tracker://auth/callback';
+export const NATIVE_OAUTH_REDIRECT = 'com.kilover.app://auth/callback';
 
 export const supabase: SupabaseClient | null =
   supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;

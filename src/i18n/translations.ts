@@ -2,7 +2,7 @@ import { Language } from '../types';
 
 export const TRANSLATIONS = {
   tr: {
-    appName: 'Kilo',
+    appName: 'KiloVer',
     home: 'Anasayfa',
     progress: 'Takip',
     settings: 'Ayarlar',
@@ -26,7 +26,7 @@ export const TRANSLATIONS = {
     savedFoodsSub: 'Daha önce kaydettikleriniz',
     searchFood: 'Yiyecek Ara',
     searchFoodSub: 'Veritabanından hızlıca ara',
-    aiChat: 'Kilo AI Chat',
+    aiChat: 'KiloVer AI Chat',
     aiChatSub: 'Ne yesem? Kalan kalorine göre öneri al',
     textAnalysis: 'Anlatarak Analiz',
     textAnalysisSub: 'Yemeğini yazarak anlat, AI hesaplasın',
@@ -96,7 +96,7 @@ export const TRANSLATIONS = {
     terms: 'Şartlar ve Koşullar',
   },
   en: {
-    appName: 'Kilo',
+    appName: 'KiloVer',
     home: 'Home',
     progress: 'Progress',
     settings: 'Settings',
@@ -120,7 +120,7 @@ export const TRANSLATIONS = {
     savedFoodsSub: 'Items you bookmarked',
     searchFood: 'Search Food',
     searchFoodSub: 'Search the food database',
-    aiChat: 'Kilo AI Chat',
+    aiChat: 'KiloVer AI Chat',
     aiChatSub: 'What to eat? Get meal ideas for your budget',
     textAnalysis: 'Describe Meal',
     textAnalysisSub: 'Describe your meal in text for AI analysis',

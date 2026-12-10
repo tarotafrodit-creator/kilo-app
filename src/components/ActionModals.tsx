@@ -574,7 +574,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
     nutrition: tr.nutritionGoals,
     weightGoal: tr.targetAndWeight,
     weightHistory: tr.weightHistory,
-    about: isTr ? 'Kilo Hakkında' : 'About Kilo',
+    about: isTr ? 'KiloVer Hakkında' : 'About KiloVer',
   };
 
   return (
@@ -945,7 +945,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                       <Sparkles className="w-6 h-6" />
                     </div>
                     <div className="text-sm font-bold">
-                      {isTr ? 'Kilo AI Beslenme Koçu' : 'Kilo AI Nutrition Coach'}
+                      {isTr ? 'KiloVer AI Beslenme Koçu' : 'KiloVer AI Nutrition Coach'}
                     </div>
                     <div className="flex flex-wrap justify-center gap-2">
                       {(isTr
@@ -1030,7 +1030,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                 {chatLoading && (
                   <div className="flex items-center gap-2 text-xs text-neutral-400">
                     <Loader2 className="w-5 h-5 animate-spin" />
-                    <span>{isTr ? 'Kilo AI düşünüyor...' : 'Thinking...'}</span>
+                    <span>{isTr ? 'KiloVer AI düşünüyor...' : 'Thinking...'}</span>
                   </div>
                 )}
               </div>
@@ -1046,7 +1046,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                   maxLength={TEXT_LIMITS.chat}
                   onChange={(e) => setChatInput(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleSendChat()}
-                  placeholder={isTr ? 'Ne yemek istersin? Sor...' : 'Ask Kilo AI...'}
+                  placeholder={isTr ? 'Ne yemek istersin? Sor...' : 'Ask KiloVer AI...'}
                   className="flex-1 px-4 py-3 rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-sm focus:outline-none"
                 />
                 <button
@@ -1831,7 +1831,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
           {modal === 'about' && (
             <div className="space-y-3 text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed">
               <p>
-                <strong>Kilo</strong> — Gemini AI destekli kişisel kalori, makro, su ve kilo takip
+                <strong>KiloVer</strong> — Yapay zeka destekli kişisel kalori, makro, su ve kilo takip
                 uygulaması.
               </p>
               <p>

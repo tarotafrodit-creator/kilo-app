@@ -490,8 +490,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
         <p className="text-xs text-neutral-400 text-center leading-relaxed mt-3 px-2">
           {isTr
-            ? 'Bilgilendirme: Kilo uygulamasındaki kalori, makro ve yapay zeka analizleri genel bilgilendirme amaçlıdır; tıbbi teşhis veya diyetisyen tavsiyesi yerine geçmez.'
-            : 'Disclaimer: Calorie, macro, and AI estimates in Kilo are for informational purposes only and do not constitute medical advice.'}
+            ? 'Bilgilendirme: KiloVer uygulamasındaki kalori, makro ve yapay zeka analizleri genel bilgilendirme amaçlıdır; tıbbi teşhis veya diyetisyen tavsiyesi yerine geçmez.'
+            : 'Disclaimer: Calorie, macro, and AI estimates in KiloVer are for informational purposes only and do not constitute medical advice.'}
         </p>
       </div>
     </div>
