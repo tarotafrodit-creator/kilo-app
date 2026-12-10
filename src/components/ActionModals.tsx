@@ -240,9 +240,11 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
     carbsG: '0',
     fatG: '0',
   });
+  const [editPortionMult, setEditPortionMult] = useState(1);
 
   useEffect(() => {
     if (modal === 'editMeal' && editingMeal) {
+      setEditPortionMult(1);
       setEditMealDraft({
         name: editingMeal.name,
         portionLabel: editingMeal.portionLabel,
@@ -1766,6 +1768,37 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                     }
                     className="w-full mt-1 px-3.5 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-sm"
                   />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-neutral-400">
+                  {isTr ? 'Porsiyon Çarpanı' : 'Portion Multiplier'}
+                </span>
+                <div className="flex items-center gap-1.5">
+                  {[0.5, 1, 1.5, 2, 3].map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => {
+                        setEditPortionMult(m);
+                        setEditMealDraft((d) => ({
+                          ...d,
+                          calories: String(Math.round(editingMeal.calories * m)),
+                          proteinG: String(Math.round(editingMeal.proteinG * m)),
+                          carbsG: String(Math.round(editingMeal.carbsG * m)),
+                          fatG: String(Math.round(editingMeal.fatG * m)),
+                        }));
+                      }}
+                      className={`px-2.5 py-1 rounded-xl text-xs font-bold transition ${
+                        editPortionMult === m
+                          ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900'
+                          : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300'
+                      }`}
+                    >
+                      {m}x
+                    </button>
+                  ))}
                 </div>
               </div>
 
