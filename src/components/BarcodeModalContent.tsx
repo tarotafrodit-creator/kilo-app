@@ -182,7 +182,6 @@ export const BarcodeModalContent: React.FC<BarcodeModalContentProps> = ({
         <div className="text-sm font-bold">
           {isTr ? 'Ürün bilgileri aranıyor...' : 'Looking up product...'}
         </div>
-        <div className="text-xs text-neutral-400">Open Food Facts</div>
       </div>
     );
   }

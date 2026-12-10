@@ -1215,17 +1215,6 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
               </div>
 
               <div className="space-y-2">
-                {searchQuery.trim().length < 2 && (
-                  <p className="text-xs text-neutral-400 flex items-center gap-1.5 px-1">
-                    <Globe className="w-3.5 h-3.5 shrink-0" />
-                    <span>
-                      {isTr
-                        ? "2+ harf yazarak Open Food Facts'te binlerce üründe arayabilirsin"
-                        : 'Type 2+ characters to search thousands of products on Open Food Facts'}
-                    </span>
-                  </p>
-                )}
-
                 {searchQuery.trim().length >= 2 && filteredDb.length > 0 && (
                   <div className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 px-1 pt-1">
                     {isTr ? 'Yerel Liste' : 'Local List'}
@@ -1239,9 +1228,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                     <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-neutral-400 px-1">
                       <Globe className="w-3.5 h-3.5" />
                       <span>
-                        {isTr
-                          ? 'Online Sonuçlar (Open Food Facts)'
-                          : 'Online Results (Open Food Facts)'}
+                        {isTr ? 'Diğer Sonuçlar' : 'More Results'}
                       </span>
                     </div>
 

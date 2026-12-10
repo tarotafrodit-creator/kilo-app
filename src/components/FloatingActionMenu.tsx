@@ -41,7 +41,6 @@ export const FloatingActionMenu: React.FC<FloatingActionMenuProps> = ({
     id: QuickActionType;
     title: string;
     sub: string;
-    aiBadge?: boolean;
     iconBg: string;
     icon: React.ReactNode;
   }[] = [
@@ -70,7 +69,6 @@ export const FloatingActionMenu: React.FC<FloatingActionMenuProps> = ({
       id: 'chat',
       title: tr.aiChat,
       sub: tr.aiChatSub,
-      aiBadge: true,
       iconBg: 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900',
       icon: <Sparkles className="w-6 h-6" />,
     },
@@ -78,7 +76,6 @@ export const FloatingActionMenu: React.FC<FloatingActionMenuProps> = ({
       id: 'text',
       title: tr.textAnalysis,
       sub: tr.textAnalysisSub,
-      aiBadge: true,
       iconBg: 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900',
       icon: <MessageSquareText className="w-6 h-6" />,
     },
@@ -93,7 +90,6 @@ export const FloatingActionMenu: React.FC<FloatingActionMenuProps> = ({
       id: 'photo',
       title: tr.photoAnalysis,
       sub: tr.photoAnalysisSub,
-      aiBadge: true,
       iconBg: 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900',
       icon: <ScanLine className="w-6 h-6" />,
     },
@@ -125,11 +121,6 @@ export const FloatingActionMenu: React.FC<FloatingActionMenuProps> = ({
                 <span className="font-bold text-base text-neutral-900 dark:text-white truncate">
                   {item.title}
                 </span>
-                {item.aiBadge && (
-                  <span className="text-xs px-1.5 py-0.5 rounded-md font-bold bg-emerald-50 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-300">
-                    Gemini
-                  </span>
-                )}
               </div>
               <div className="text-xs text-neutral-500 dark:text-neutral-400 truncate mt-0.5">
                 {item.sub}

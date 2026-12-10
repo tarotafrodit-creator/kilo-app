@@ -597,8 +597,8 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
 
               <p className="text-sm text-neutral-500 dark:text-neutral-400 text-center leading-relaxed px-2">
                 {isTr
-                  ? 'Kilo, kalori ve egzersiz takibi süreçlerini çok kolay ve sürdürülebilir hale getirir. Gemini yapay zeka destekli fotoğraf ve metin analizleriyle hedefine ulaşman çok daha kolay!'
-                  : 'Kilo makes tracking calories and workouts effortless. Reach your goals faster with Gemini AI photo and meal analysis!'}
+                  ? 'Kilo, kalori ve egzersiz takibi süreçlerini çok kolay ve sürdürülebilir hale getirir. Yapay zeka destekli fotoğraf ve metin analizleriyle hedefine ulaşman çok daha kolay!'
+                  : 'Kilo makes tracking calories and workouts effortless. Reach your goals faster with AI photo and meal analysis!'}
               </p>
             </div>
           )}
