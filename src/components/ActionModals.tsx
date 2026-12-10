@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Camera,
   Dumbbell,
+  Globe,
   ImagePlus,
   Loader2,
   Minus,
@@ -30,6 +31,7 @@ import {
   MealAnalysisResult,
   sendNutritionChat,
 } from '../services/gemini';
+import { searchOpenFoodFacts } from '../services/openFoodFacts';
 import { t } from '../i18n/translations';
 import {
   calculateNutritionGoals,
@@ -164,6 +166,9 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
   // Search food state
   const [searchQuery, setSearchQuery] = useState('');
   const [catalogMult, setCatalogMult] = useState(1);
+  const [onlineResults, setOnlineResults] = useState<SavedFoodItem[]>([]);
+  const [onlineLoading, setOnlineLoading] = useState(false);
+  const [onlineError, setOnlineError] = useState('');
   const [customFoodOpen, setCustomFoodOpen] = useState(false);
   const [customFood, setCustomFood] = useState({
     name: '',
@@ -345,6 +350,48 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
     );
   }, [searchQuery]);
 
+  useEffect(() => {
+    const q = searchQuery.trim();
+    if (modal !== 'search' || q.length < 2) {
+      setOnlineResults([]);
+      setOnlineLoading(false);
+      setOnlineError('');
+      return;
+    }
+
+    let cancelled = false;
+    const ctrl = new AbortController();
+    setOnlineLoading(true);
+    setOnlineError('');
+
+    const timer = setTimeout(async () => {
+      try {
+        const items = await searchOpenFoodFacts(q, settings.language, ctrl.signal);
+        if (!cancelled) {
+          setOnlineResults(items);
+          setOnlineLoading(false);
+        }
+      } catch (err) {
+        if (cancelled || (err as Error)?.name === 'AbortError') return;
+        setOnlineResults([]);
+        setOnlineError(
+          err instanceof Error
+            ? err.message
+            : isTr
+              ? 'Online arama yapılamadı.'
+              : 'Online search failed.'
+        );
+        setOnlineLoading(false);
+      }
+    }, 400);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      ctrl.abort();
+    };
+  }, [modal, searchQuery, settings.language, isTr]);
+
   // Compute remaining macros for AI Chat context
   const todayStats = useMemo(() => {
     const dayEntries = entries.filter((e) => e.date === selectedDate);
@@ -515,6 +562,28 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
     });
     onClose();
   };
+
+  const renderCatalogCard = (item: SavedFoodItem) => (
+    <div
+      key={item.id}
+      className="rounded-2xl border border-neutral-200/80 dark:border-neutral-800 p-3 flex items-center justify-between gap-3"
+    >
+      <div className="min-w-0">
+        <div className="font-bold text-sm truncate">{item.name}</div>
+        <div className="text-xs text-neutral-400">
+          {item.portionLabel} · P:{Math.round(item.proteinG * catalogMult)}g K:
+          {Math.round(item.carbsG * catalogMult)}g Y:{Math.round(item.fatG * catalogMult)}g
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={() => handleLogCatalogFood(item, 'search')}
+        className="px-3 py-1.5 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-bold shrink-0"
+      >
+        + {Math.round(item.calories * catalogMult)} kcal
+      </button>
+    </div>
+  );
 
   const selectedEx = EXERCISE_PRESETS.find((e) => e.id === selectedExId) || EXERCISE_PRESETS[0];
   const estimatedBurned = Math.round(
@@ -1146,27 +1215,63 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
               </div>
 
               <div className="space-y-2">
-                {filteredDb.map((item) => (
-                  <div
-                    key={item.id}
-                    className="rounded-2xl border border-neutral-200/80 dark:border-neutral-800 p-3 flex items-center justify-between gap-3"
-                  >
-                    <div className="min-w-0">
-                      <div className="font-bold text-sm truncate">{item.name}</div>
-                      <div className="text-xs text-neutral-400">
-                        {item.portionLabel} · P:{Math.round(item.proteinG * catalogMult)}g K:
-                        {Math.round(item.carbsG * catalogMult)}g Y:{Math.round(item.fatG * catalogMult)}g
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleLogCatalogFood(item, 'search')}
-                      className="px-3 py-1.5 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-bold shrink-0"
-                    >
-                      + {Math.round(item.calories * catalogMult)} kcal
-                    </button>
+                {searchQuery.trim().length < 2 && (
+                  <p className="text-xs text-neutral-400 flex items-center gap-1.5 px-1">
+                    <Globe className="w-3.5 h-3.5 shrink-0" />
+                    <span>
+                      {isTr
+                        ? "2+ harf yazarak Open Food Facts'te binlerce üründe arayabilirsin"
+                        : 'Type 2+ characters to search thousands of products on Open Food Facts'}
+                    </span>
+                  </p>
+                )}
+
+                {searchQuery.trim().length >= 2 && filteredDb.length > 0 && (
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 px-1 pt-1">
+                    {isTr ? 'Yerel Liste' : 'Local List'}
                   </div>
-                ))}
+                )}
+
+                {filteredDb.map(renderCatalogCard)}
+
+                {searchQuery.trim().length >= 2 && (
+                  <div className="pt-2 space-y-2">
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-neutral-400 px-1">
+                      <Globe className="w-3.5 h-3.5" />
+                      <span>
+                        {isTr
+                          ? 'Online Sonuçlar (Open Food Facts)'
+                          : 'Online Results (Open Food Facts)'}
+                      </span>
+                    </div>
+
+                    {onlineLoading && (
+                      <div className="flex items-center gap-2 text-xs text-neutral-400 py-3 px-1">
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>{isTr ? 'İnternette aranıyor...' : 'Searching online...'}</span>
+                      </div>
+                    )}
+
+                    {onlineError && (
+                      <div className="p-3 rounded-2xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 text-xs font-semibold">
+                        {onlineError}
+                      </div>
+                    )}
+
+                    {!onlineLoading && !onlineError && onlineResults.map(renderCatalogCard)}
+
+                    {filteredDb.length === 0 &&
+                      !onlineLoading &&
+                      !onlineError &&
+                      onlineResults.length === 0 && (
+                        <div className="text-center py-6 text-xs text-neutral-400">
+                          {isTr
+                            ? 'Sonuç bulunamadı. Yukarıdan manuel ekleyebilirsin.'
+                            : 'No results found. You can add it manually above.'}
+                        </div>
+                      )}
+                  </div>
+                )}
               </div>
             </>
           )}

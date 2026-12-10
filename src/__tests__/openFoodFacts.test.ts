@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { parseOpenFoodFactsProduct } from '../services/openFoodFacts';
+import {
+  parseOpenFoodFactsProduct,
+  parseOpenFoodFactsSearchHits,
+} from '../services/openFoodFacts';
 
 describe('parseOpenFoodFactsProduct', () => {
   it('parses a valid Turkish product with serving size', () => {
@@ -71,5 +74,85 @@ describe('parseOpenFoodFactsProduct', () => {
     expect(product!.per100g.proteinG).toBe(100);
     expect(product!.per100g.carbsG).toBe(0);
     expect(product!.per100g.fatG).toBe(12.3);
+  });
+});
+
+describe('parseOpenFoodFactsSearchHits', () => {
+  it('parses Turkish hit with xx: brand prefix and scales serving_quantity', () => {
+    const raw = {
+      hits: [
+        {
+          code: '8690504012345',
+          product_name: 'Çikolatalı Gofret',
+          brands: ['xx:Ülker'],
+          serving_quantity: 36,
+          nutriments: {
+            'energy-kcal_100g': 500,
+            proteins_100g: 10,
+            carbohydrates_100g: 60,
+            fat_100g: 25,
+          },
+        },
+      ],
+    };
+    const items = parseOpenFoodFactsSearchHits(raw, 'tr');
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({
+      id: 'off-8690504012345',
+      name: 'Çikolatalı Gofret (Ülker)',
+      portionLabel: '1 porsiyon (36g)',
+      calories: 180,
+      proteinG: 3.6,
+      carbsG: 21.6,
+      fatG: 9,
+      category: 'Open Food Facts',
+    });
+  });
+
+  it('defaults to 100g when serving_quantity is missing and converts energy-kj_100g', () => {
+    const raw = {
+      hits: [
+        {
+          code: '8690767160189',
+          product_name: 'Ayran',
+          brands: ['xx:Sütaş'],
+          nutriments: {
+            'energy-kj_100g': 418.4,
+            proteins_100g: 2,
+            carbohydrates_100g: 2,
+            fat_100g: 1.8,
+          },
+        },
+      ],
+    };
+    const items = parseOpenFoodFactsSearchHits(raw, 'en');
+    expect(items).toHaveLength(1);
+    expect(items[0].portionLabel).toBe('100g');
+    expect(items[0].calories).toBe(100);
+    expect(items[0].name).toBe('Ayran (Sütaş)');
+  });
+
+  it('filters out hits without name or with all-zero nutriments and deduplicates', () => {
+    const raw = {
+      hits: [
+        { code: '1', product_name: '', nutriments: { 'energy-kcal_100g': 100 } },
+        { code: '2', product_name: 'Su', nutriments: { 'energy-kcal_100g': 0, proteins_100g: 0 } },
+        {
+          code: '3',
+          product_name: 'Tavuk Göğsü',
+          brands: ['xx:Banvit'],
+          nutriments: { 'energy-kcal_100g': 105, proteins_100g: 22, carbohydrates_100g: 0, fat_100g: 1.5 },
+        },
+        {
+          code: '4',
+          product_name: 'Tavuk Göğsü',
+          brands: ['xx:Banvit'],
+          nutriments: { 'energy-kcal_100g': 105, proteins_100g: 22, carbohydrates_100g: 0, fat_100g: 1.5 },
+        },
+      ],
+    };
+    const items = parseOpenFoodFactsSearchHits(raw, 'tr');
+    expect(items).toHaveLength(1);
+    expect(items[0].id).toBe('off-3');
   });
 });
