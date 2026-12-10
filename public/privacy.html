@@ -42,10 +42,16 @@
         <li>Fiziksel profil bilgileri (cinsiyet, yaş, boy, güncel/hedef kilo, aktivite seviyesi)</li>
         <li>Günlük öğün, egzersiz, su ve kilo kayıtları</li>
         <li>Görselden Analiz özelliği kullanıldığında yüklenen yemek fotoğrafları</li>
+        <li>Barkod Tara özelliği kullanıldığında taranan ürün barkod numarası</li>
       </ul>
 
       <h2>2. Verilerin Kullanımı ve Üçüncü Taraf Hizmetler</h2>
       <ul>
+        <li>
+          <strong>Kamera Erişimi:</strong> Cihaz kamerası yalnızca kullanıcı yemek fotoğrafı çekmek
+          veya paketli ürün barkodu okutmak istediğinde kullanılır; arka planda veya başka bir amaçla
+          erişilmez.
+        </li>
         <li>
           <strong>Supabase:</strong> Hesap girişi ve cihazlar arası senkronizasyon için güvenli
           Row Level Security (RLS) kurallarıyla saklanır.
@@ -54,6 +60,11 @@
           <strong>Google Gemini AI:</strong> Yalnızca kullanıcı yemek fotoğrafı analizi, anlatarak
           analiz veya Kilo AI Chat özelliğini kullandığında ilgili metin/fotoğraf güvenli sunucu
           üzerinden analiz edilerek besin tahmini döndürülür.
+        </li>
+        <li>
+          <strong>Open Food Facts:</strong> Barkod tarama kullanıldığında yalnızca okunan barkod
+          numarası, ürünün besin değerlerini getirmek amacıyla ücretsiz Open Food Facts veritabanına
+          sorgulanır.
         </li>
       </ul>
       <p>Verileriniz hiçbir reklam ağına satılmaz veya üçüncü taraflarla paylaşılmaz.</p>
@@ -79,10 +90,12 @@
       <h2>Privacy Policy (English Summary)</h2>
       <p>
         Kilo collects only user-provided account info (email), body metrics (age, height, weight,
-        activity level), nutrition/water/workout logs, and meal photos submitted for AI analysis.
-        Data is synced securely via Supabase (protected by Row Level Security) and meal inputs are
-        processed via Google Gemini AI exclusively to return nutrition estimates. We never sell user
-        data. Users can permanently delete their account and all data anytime from
+        activity level), nutrition/water/workout logs, scanned product barcodes, and meal photos
+        submitted for AI analysis. Camera access is used exclusively when you take a meal photo or
+        scan a barcode. Data is synced securely via Supabase (protected by Row Level Security), meal
+        inputs are processed via Google Gemini AI exclusively to return nutrition estimates, and
+        barcode numbers are queried against Open Food Facts to fetch packaged product nutrition. We
+        never sell user data. Users can permanently delete their account and all data anytime from
         <strong>Settings → Data &amp; Privacy → Delete Account Permanently</strong> or see
         <a href="/delete-account.html">Account Deletion Instructions</a>. Nutrition calculations are
         for informational purposes only and do not constitute medical advice.

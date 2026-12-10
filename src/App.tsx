@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BarChart3, Home, Plus, Settings } from 'lucide-react';
+import { Capacitor } from '@capacitor/core';
+import { App as CapApp } from '@capacitor/app';
+import { Browser } from '@capacitor/browser';
 import { FoodEntry, MainTab } from './types';
 import { useAppState } from './store/useAppState';
 import { t } from './i18n/translations';
@@ -120,6 +123,35 @@ export function App() {
 
     return () => {
       sub.subscription.unsubscribe();
+    };
+  }, []);
+
+  // Handle Google OAuth Deep Link redirect back into native Android app
+  useEffect(() => {
+    if (!supabase || !Capacitor.isNativePlatform()) return;
+    const sb = supabase;
+    const listenerPromise = CapApp.addListener('appUrlOpen', async ({ url }) => {
+      if (!url.startsWith('com.kilo.tracker://auth')) return;
+      await Browser.close().catch(() => {});
+      try {
+        const parsed = new URL(url);
+        const code = parsed.searchParams.get('code');
+        if (code) {
+          await sb.auth.exchangeCodeForSession(code);
+          return;
+        }
+        const hashParams = new URLSearchParams(parsed.hash.replace(/^#/, ''));
+        const access_token = hashParams.get('access_token');
+        const refresh_token = hashParams.get('refresh_token');
+        if (access_token && refresh_token) {
+          await sb.auth.setSession({ access_token, refresh_token });
+        }
+      } catch (err) {
+        console.error('Native OAuth callback error:', err);
+      }
+    });
+    return () => {
+      void listenerPromise.then((h) => h.remove());
     };
   }, []);
 

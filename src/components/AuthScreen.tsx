@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { ChevronLeft, Loader2, Lock, Mail, Sparkles } from 'lucide-react';
-import { supabase } from '../services/supabase';
+import { Capacitor } from '@capacitor/core';
+import { Browser } from '@capacitor/browser';
+import { NATIVE_OAUTH_REDIRECT, supabase } from '../services/supabase';
 import { Language } from '../types';
 
 interface AuthScreenProps {
@@ -63,13 +65,28 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     setError('');
     setLoading(true);
     try {
-      const { error: err } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo: window.location.origin,
-        },
-      });
-      if (err) throw err;
+      if (Capacitor.isNativePlatform()) {
+        const { data, error: err } = await supabase.auth.signInWithOAuth({
+          provider: 'google',
+          options: {
+            redirectTo: NATIVE_OAUTH_REDIRECT,
+            skipBrowserRedirect: true,
+          },
+        });
+        if (err) throw err;
+        if (data?.url) {
+          await Browser.open({ url: data.url });
+        }
+        setLoading(false);
+      } else {
+        const { error: err } = await supabase.auth.signInWithOAuth({
+          provider: 'google',
+          options: {
+            redirectTo: window.location.origin,
+          },
+        });
+        if (err) throw err;
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Google giriş hatası');
       setLoading(false);
