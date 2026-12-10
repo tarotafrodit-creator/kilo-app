@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Camera,
   Dumbbell,
-  Globe,
   ImagePlus,
   Loader2,
   Minus,
@@ -24,14 +23,13 @@ import {
   SavedFoodItem,
   UserProfile,
 } from '../types';
-import { EXERCISE_PRESETS, FOOD_DATABASE } from '../data/catalog';
+import { EXERCISE_PRESETS, FOOD_CATEGORIES, FOOD_DATABASE } from '../data/catalog';
 import {
   analyzeFoodFromPhoto,
   analyzeFoodFromText,
   MealAnalysisResult,
   sendNutritionChat,
 } from '../services/gemini';
-import { searchOpenFoodFacts } from '../services/openFoodFacts';
 import { t } from '../i18n/translations';
 import {
   calculateNutritionGoals,
@@ -165,10 +163,8 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
 
   // Search food state
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchCategory, setSearchCategory] = useState<string>('Tümü');
   const [catalogMult, setCatalogMult] = useState(1);
-  const [onlineResults, setOnlineResults] = useState<SavedFoodItem[]>([]);
-  const [onlineLoading, setOnlineLoading] = useState(false);
-  const [onlineError, setOnlineError] = useState('');
   const [customFoodOpen, setCustomFoodOpen] = useState(false);
   const [customFood, setCustomFood] = useState({
     name: '',
@@ -287,6 +283,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
       setNewWeightDate(getTodayKey());
     } else if (modal === 'search' || modal === 'saved') {
       setCatalogMult(1);
+      if (modal === 'search') setSearchCategory('Tümü');
     }
   }, [modal, profile, goals, editingMeal]);
 
@@ -342,55 +339,28 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
     };
   }, [profile, weightGoalDraft, settings.language, isTr]);
 
+  const normalizeTr = (str: string) =>
+    str
+      .toLocaleLowerCase('tr-TR')
+      .replace(/ı/g, 'i')
+      .replace(/ğ/g, 'g')
+      .replace(/ü/g, 'u')
+      .replace(/ş/g, 's')
+      .replace(/ö/g, 'o')
+      .replace(/ç/g, 'c');
+
   const filteredDb = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return FOOD_DATABASE;
-    return FOOD_DATABASE.filter(
-      (f) => f.name.toLowerCase().includes(q) || (f.category || '').toLowerCase().includes(q)
-    );
-  }, [searchQuery]);
-
-  useEffect(() => {
-    const q = searchQuery.trim();
-    if (modal !== 'search' || q.length < 2) {
-      setOnlineResults([]);
-      setOnlineLoading(false);
-      setOnlineError('');
-      return;
-    }
-
-    let cancelled = false;
-    const ctrl = new AbortController();
-    setOnlineLoading(true);
-    setOnlineError('');
-
-    const timer = setTimeout(async () => {
-      try {
-        const items = await searchOpenFoodFacts(q, settings.language, ctrl.signal);
-        if (!cancelled) {
-          setOnlineResults(items);
-          setOnlineLoading(false);
-        }
-      } catch (err) {
-        if (cancelled || (err as Error)?.name === 'AbortError') return;
-        setOnlineResults([]);
-        setOnlineError(
-          err instanceof Error
-            ? err.message
-            : isTr
-              ? 'Online arama yapılamadı.'
-              : 'Online search failed.'
-        );
-        setOnlineLoading(false);
-      }
-    }, 400);
-
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-      ctrl.abort();
-    };
-  }, [modal, searchQuery, settings.language, isTr]);
+    const q = normalizeTr(searchQuery.trim());
+    return FOOD_DATABASE.filter((f) => {
+      if (searchCategory !== 'Tümü' && f.category !== searchCategory) return false;
+      if (!q) return true;
+      return (
+        normalizeTr(f.name).includes(q) ||
+        normalizeTr(f.category || '').includes(q) ||
+        normalizeTr(f.portionLabel).includes(q)
+      );
+    });
+  }, [searchQuery, searchCategory]);
 
   // Compute remaining macros for AI Chat context
   const todayStats = useMemo(() => {
@@ -1100,9 +1070,27 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={isTr ? 'Yiyecek ara (yumurta, tavuk, salata...)' : 'Search foods...'}
+                  placeholder={isTr ? 'Yiyecek ara (karnıyarık, yumurta, elma...)' : 'Search foods...'}
                   className="w-full pl-11 pr-4 py-3 rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-sm focus:outline-none"
                 />
+              </div>
+
+              {/* Category Filter Strip */}
+              <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                {FOOD_CATEGORIES.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setSearchCategory(cat)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition shrink-0 ${
+                      searchCategory === cat
+                        ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900'
+                        : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
               </div>
 
               <button
@@ -1215,48 +1203,30 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
               </div>
 
               <div className="space-y-2">
-                {searchQuery.trim().length >= 2 && filteredDb.length > 0 && (
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 px-1 pt-1">
-                    {isTr ? 'Yerel Liste' : 'Local List'}
-                  </div>
-                )}
-
                 {filteredDb.map(renderCatalogCard)}
 
-                {searchQuery.trim().length >= 2 && (
-                  <div className="pt-2 space-y-2">
-                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-neutral-400 px-1">
-                      <Globe className="w-3.5 h-3.5" />
-                      <span>
-                        {isTr ? 'Diğer Sonuçlar' : 'More Results'}
-                      </span>
+                {filteredDb.length === 0 && (
+                  <div className="text-center py-6 space-y-3">
+                    <div className="text-xs text-neutral-400">
+                      {isTr
+                        ? 'Listede bulunamadı. İstersen AI ile hemen hesaplatabilir veya yukarıdan manuel ekleyebilirsin.'
+                        : 'Not found in list. Calculate with AI or add manually above.'}
                     </div>
-
-                    {onlineLoading && (
-                      <div className="flex items-center gap-2 text-xs text-neutral-400 py-3 px-1">
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>{isTr ? 'İnternette aranıyor...' : 'Searching online...'}</span>
-                      </div>
+                    {searchQuery.trim().length > 0 && onSwitchModal && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setTextDesc(searchQuery.trim());
+                          setAnalysisResult(null);
+                          setAnalysisError('');
+                          onSwitchModal('text');
+                        }}
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-bold"
+                      >
+                        <Sparkles className="w-4 h-4" />
+                        <span>{isTr ? `"${searchQuery.trim()}" için AI ile Hesapla` : 'Calculate with AI'}</span>
+                      </button>
                     )}
-
-                    {onlineError && (
-                      <div className="p-3 rounded-2xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 text-xs font-semibold">
-                        {onlineError}
-                      </div>
-                    )}
-
-                    {!onlineLoading && !onlineError && onlineResults.map(renderCatalogCard)}
-
-                    {filteredDb.length === 0 &&
-                      !onlineLoading &&
-                      !onlineError &&
-                      onlineResults.length === 0 && (
-                        <div className="text-center py-6 text-xs text-neutral-400">
-                          {isTr
-                            ? 'Sonuç bulunamadı. Yukarıdan manuel ekleyebilirsin.'
-                            : 'No results found. You can add it manually above.'}
-                        </div>
-                      )}
                   </div>
                 )}
               </div>
