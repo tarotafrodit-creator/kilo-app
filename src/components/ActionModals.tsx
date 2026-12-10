@@ -163,6 +163,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
 
   // Search food state
   const [searchQuery, setSearchQuery] = useState('');
+  const [catalogMult, setCatalogMult] = useState(1);
   const [customFoodOpen, setCustomFoodOpen] = useState(false);
   const [customFood, setCustomFood] = useState({
     name: '',
@@ -279,6 +280,8 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
       setNewWeight(profile.currentWeightKg);
       setNewWeightInput(profile.currentWeightKg.toFixed(1));
       setNewWeightDate(getTodayKey());
+    } else if (modal === 'search' || modal === 'saved') {
+      setCatalogMult(1);
     }
   }, [modal, profile, goals, editingMeal]);
 
@@ -503,11 +506,11 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
       createdAt: Date.now(),
       type: 'meal',
       name: item.name,
-      portionLabel: item.portionLabel,
-      calories: item.calories,
-      proteinG: item.proteinG,
-      carbsG: item.carbsG,
-      fatG: item.fatG,
+      portionLabel: catalogMult === 1 ? item.portionLabel : `${item.portionLabel} (${catalogMult}x)`,
+      calories: Math.round(item.calories * catalogMult),
+      proteinG: Math.round(item.proteinG * catalogMult),
+      carbsG: Math.round(item.carbsG * catalogMult),
+      fatG: Math.round(item.fatG * catalogMult),
       source,
     });
     onClose();
@@ -1120,6 +1123,28 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                 </div>
               )}
 
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-neutral-400">
+                  {isTr ? 'Porsiyon Çarpanı' : 'Portion'}
+                </span>
+                <div className="flex items-center gap-1.5">
+                  {[0.5, 1, 1.5, 2, 3].map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => setCatalogMult(m)}
+                      className={`px-2.5 py-1 rounded-xl text-xs font-bold transition ${
+                        catalogMult === m
+                          ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900'
+                          : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300'
+                      }`}
+                    >
+                      {m}x
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <div className="space-y-2">
                 {filteredDb.map((item) => (
                   <div
@@ -1129,7 +1154,8 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                     <div className="min-w-0">
                       <div className="font-bold text-sm truncate">{item.name}</div>
                       <div className="text-xs text-neutral-400">
-                        {item.portionLabel} · P:{item.proteinG}g K:{item.carbsG}g Y:{item.fatG}g
+                        {item.portionLabel} · P:{Math.round(item.proteinG * catalogMult)}g K:
+                        {Math.round(item.carbsG * catalogMult)}g Y:{Math.round(item.fatG * catalogMult)}g
                       </div>
                     </div>
                     <button
@@ -1137,7 +1163,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                       onClick={() => handleLogCatalogFood(item, 'search')}
                       className="px-3 py-1.5 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-bold shrink-0"
                     >
-                      + {item.calories} kcal
+                      + {Math.round(item.calories * catalogMult)} kcal
                     </button>
                   </div>
                 ))}
@@ -1155,33 +1181,59 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                     : 'No saved foods yet. Tap the bookmark icon on any logged meal to save it.'}
                 </div>
               ) : (
-                savedFoods.map((item) => (
-                  <div
-                    key={item.id}
-                    className="rounded-2xl border border-neutral-200/80 dark:border-neutral-800 p-3.5 flex items-center justify-between gap-2"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="font-bold text-sm truncate">{item.name}</div>
-                      <div className="text-xs text-neutral-400">
-                        {item.calories} kcal · P:{item.proteinG}g K:{item.carbsG}g Y:{item.fatG}g
-                      </div>
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between pb-1">
+                    <span className="text-xs text-neutral-400">
+                      {isTr ? 'Porsiyon Çarpanı' : 'Portion'}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      {[0.5, 1, 1.5, 2, 3].map((m) => (
+                        <button
+                          key={m}
+                          type="button"
+                          onClick={() => setCatalogMult(m)}
+                          className={`px-2.5 py-1 rounded-xl text-xs font-bold transition ${
+                            catalogMult === m
+                              ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900'
+                              : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300'
+                          }`}
+                        >
+                          {m}x
+                        </button>
+                      ))}
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleLogCatalogFood(item, 'saved')}
-                      className="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shrink-0"
-                    >
-                      + {tr.add}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onRemoveSavedFood(item.id)}
-                      className="p-2 text-neutral-400 hover:text-rose-500"
-                    >
-                      <Trash2 className="w-5 h-5" />
-                    </button>
                   </div>
-                ))
+                  {savedFoods.map((item) => (
+                    <div
+                      key={item.id}
+                      className="rounded-2xl border border-neutral-200/80 dark:border-neutral-800 p-3.5 flex items-center justify-between gap-2"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="font-bold text-sm truncate">{item.name}</div>
+                        <div className="text-xs text-neutral-400">
+                          {Math.round(item.calories * catalogMult)} kcal · P:
+                          {Math.round(item.proteinG * catalogMult)}g K:
+                          {Math.round(item.carbsG * catalogMult)}g Y:
+                          {Math.round(item.fatG * catalogMult)}g
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleLogCatalogFood(item, 'saved')}
+                        className="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shrink-0"
+                      >
+                        + {tr.add}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onRemoveSavedFood(item.id)}
+                        className="p-2 text-neutral-400 hover:text-rose-500"
+                      >
+                        <Trash2 className="w-5 h-5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
               )}
             </div>
           )}
