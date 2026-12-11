@@ -177,6 +177,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
 
   // Exercise state
   const [selectedExId, setSelectedExId] = useState(EXERCISE_PRESETS[0].id);
+  const [exIntensity, setExIntensity] = useState<'low' | 'medium' | 'high'>('medium');
   const [exDuration, setExDuration] = useState(30);
   const [customExName, setCustomExName] = useState('');
 
@@ -555,9 +556,18 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
     </div>
   );
 
+  const isCustomExercise = selectedExId === 'other';
   const selectedEx = EXERCISE_PRESETS.find((e) => e.id === selectedExId) || EXERCISE_PRESETS[0];
+  const intensityMultiplier = exIntensity === 'low' ? 0.75 : exIntensity === 'high' ? 1.3 : 1;
+  const baseMet = isCustomExercise
+    ? exIntensity === 'low'
+      ? 3.5
+      : exIntensity === 'high'
+        ? 8.5
+        : 5.5
+    : selectedEx.met * intensityMultiplier;
   const estimatedBurned = Math.round(
-    ((selectedEx.met * 3.5 * profile.currentWeightKg) / 200) * exDuration
+    ((baseMet * 3.5 * profile.currentWeightKg) / 200) * exDuration
   );
 
   const modalTitleMap: Record<Exclude<ActiveModalType, null>, string> = {
@@ -1310,7 +1320,12 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                     <button
                       key={ex.id}
                       type="button"
-                      onClick={() => setSelectedExId(ex.id)}
+                      onClick={() => {
+                        setSelectedExId(ex.id);
+                        const defaultInt =
+                          ex.met <= 3.5 ? 'low' : ex.met >= 7.8 ? 'high' : 'medium';
+                        setExIntensity(defaultInt);
+                      }}
                       className={`p-3 rounded-2xl border-2 text-left transition flex items-center gap-2.5 ${
                         selected
                           ? 'border-neutral-900 dark:border-white bg-neutral-50 dark:bg-neutral-800'
@@ -1329,17 +1344,81 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                     </button>
                   );
                 })}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedExId('other');
+                    setExIntensity('medium');
+                  }}
+                  className={`col-span-2 p-3 rounded-2xl border-2 text-left transition flex items-center gap-2.5 ${
+                    isCustomExercise
+                      ? 'border-neutral-900 dark:border-white bg-neutral-50 dark:bg-neutral-800'
+                      : 'border-dashed border-neutral-300 dark:border-neutral-700'
+                  }`}
+                >
+                  <span className="text-xl">➕</span>
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold">
+                      {isTr ? 'Diğer / Özel Spor Dalı' : 'Other / Custom Sport'}
+                    </div>
+                    <div className="text-xs text-neutral-400">
+                      {isTr ? 'Kendi sporunu yaz ve yoğunluk seç' : 'Enter your own sport & intensity'}
+                    </div>
+                  </div>
+                </button>
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-neutral-500 block mb-1.5">
+                  {isTr ? 'Yoğunluk' : 'Intensity'}
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  {(
+                    [
+                      { id: 'low', labelTr: 'Düşük', labelEn: 'Low' },
+                      { id: 'medium', labelTr: 'Orta', labelEn: 'Medium' },
+                      { id: 'high', labelTr: 'Yüksek', labelEn: 'High' },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setExIntensity(opt.id)}
+                      className={`py-2 rounded-xl text-xs font-bold border-2 transition ${
+                        exIntensity === opt.id
+                          ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                          : 'border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300'
+                      }`}
+                    >
+                      {isTr ? opt.labelTr : opt.labelEn}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <div>
                 <label className="text-xs font-semibold text-neutral-500 block mb-1">
-                  {isTr ? 'Özel isim (isteğe bağlı)' : 'Custom name (optional)'}
+                  {isCustomExercise
+                    ? isTr
+                      ? 'Spor dalı adı'
+                      : 'Sport name'
+                    : isTr
+                      ? 'Özel isim (isteğe bağlı)'
+                      : 'Custom name (optional)'}
                 </label>
                 <input
                   type="text"
                   value={customExName}
                   onChange={(e) => setCustomExName(e.target.value)}
-                  placeholder={isTr ? selectedEx.nameTr : selectedEx.nameEn}
+                  placeholder={
+                    isCustomExercise
+                      ? isTr
+                        ? 'Örn: Tenis, Boks, Voleybol, Dans...'
+                        : 'e.g. Tennis, Boxing, Volleyball...'
+                      : isTr
+                        ? selectedEx.nameTr
+                        : selectedEx.nameEn
+                  }
                   className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-sm"
                 />
               </div>
@@ -1380,7 +1459,15 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                     date: selectedDate,
                     createdAt: Date.now(),
                     type: 'exercise',
-                    name: customExName.trim() || (isTr ? selectedEx.nameTr : selectedEx.nameEn),
+                    name:
+                      customExName.trim() ||
+                      (isCustomExercise
+                        ? isTr
+                          ? 'Özel Egzersiz'
+                          : 'Custom Exercise'
+                        : isTr
+                          ? selectedEx.nameTr
+                          : selectedEx.nameEn),
                     durationMin: exDuration,
                     caloriesBurned: estimatedBurned,
                   });
