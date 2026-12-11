@@ -1,8 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Camera, Loader2, RotateCcw, ScanBarcode, Search } from 'lucide-react';
-import { Html5Qrcode, Html5QrcodeSupportedFormats } from 'html5-qrcode';
+import { Camera, Loader2, RotateCcw, ScanBarcode, Search, Zap } from 'lucide-react';
 import { DailyLogEntry, Language } from '../types';
 import { BarcodeProduct, fetchProductByBarcode } from '../services/openFoodFacts';
+import {
+  detectBarcodeFromVideo,
+  ensureZXingReady,
+  normalizeScannedBarcode,
+} from '../services/barcodeScanner';
 
 interface BarcodeModalContentProps {
   language: Language;
@@ -12,7 +16,11 @@ interface BarcodeModalContentProps {
   onSwitchToPhoto: () => void;
 }
 
-const READER_ID = 'kilo-barcode-reader';
+interface ExtendedMediaTrackCapabilities extends MediaTrackCapabilities {
+  torch?: boolean;
+  zoom?: { min: number; max: number; step?: number };
+  focusMode?: string[];
+}
 
 export const BarcodeModalContent: React.FC<BarcodeModalContentProps> = ({
   language,
@@ -32,38 +40,90 @@ export const BarcodeModalContent: React.FC<BarcodeModalContentProps> = ({
   const [gramsInput, setGramsInput] = useState('100');
   const [scanSession, setScanSession] = useState(0);
 
+  const [torchSupported, setTorchSupported] = useState(false);
+  const [torchOn, setTorchOn] = useState(false);
+  const [zoomCaps, setZoomCaps] = useState<{ min: number; max: number } | null>(null);
+  const [zoomLevel, setZoomLevel] = useState(1);
+
   const grams = Math.min(2000, Math.max(0, Math.round(Number(gramsInput) || 0)));
   const setGrams = (val: number) => {
     const clamped = Math.min(2000, Math.max(0, Math.round(val)));
     setGramsInput(String(clamped));
   };
 
-  const scannerRef = useRef<Html5Qrcode | null>(null);
-  const scanningRef = useRef(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const trackRef = useRef<MediaStreamTrack | null>(null);
+  const focusModesRef = useRef<string[]>([]);
   const scannedRef = useRef(false);
 
-  const stopScanner = async () => {
-    const inst = scannerRef.current;
-    if (!inst) return;
-    if (scanningRef.current) {
-      scanningRef.current = false;
-      try {
-        await inst.stop();
-      } catch {
-        // ignore stop errors when already stopped
+  const stopCamera = () => {
+    const stream = streamRef.current;
+    if (stream) {
+      for (const track of stream.getTracks()) {
+        try {
+          track.stop();
+        } catch {
+          // ignore track stop error
+        }
       }
+      streamRef.current = null;
     }
+    trackRef.current = null;
+    focusModesRef.current = [];
+
+    const video = videoRef.current;
+    if (video && video.srcObject) {
+      video.srcObject = null;
+    }
+
+    setTorchOn(false);
+    setTorchSupported(false);
+    setZoomCaps(null);
+    setZoomLevel(1);
+  };
+
+  const applyTrackAdvanced = async (constraint: Record<string, unknown>) => {
+    const track = trackRef.current;
+    if (!track) return;
     try {
-      inst.clear();
+      await track.applyConstraints({
+        advanced: [constraint as MediaTrackConstraintSet],
+      });
     } catch {
-      // ignore clear errors
+      // Device/browser may reject dynamic constraint update
     }
-    scannerRef.current = null;
+  };
+
+  const handleToggleTorch = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!torchSupported) return;
+    const next = !torchOn;
+    setTorchOn(next);
+    await applyTrackAdvanced({ torch: next });
+  };
+
+  const handleToggleZoom = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!zoomCaps) return;
+    const target2x = Math.min(zoomCaps.max, 2);
+    const next = zoomLevel >= 1.5 ? Math.max(zoomCaps.min, 1) : target2x;
+    setZoomLevel(next);
+    await applyTrackAdvanced({ zoom: next });
+  };
+
+  const handleTapRefocus = async () => {
+    if (focusModesRef.current.includes('continuous')) {
+      await applyTrackAdvanced({ focusMode: 'continuous' });
+    } else if (focusModesRef.current.includes('single-shot')) {
+      await applyTrackAdvanced({ focusMode: 'single-shot' });
+    }
   };
 
   const lookupBarcode = async (rawCode: string) => {
-    const cleaned = rawCode.replace(/\D/g, '');
-    if (cleaned.length < 8 || cleaned.length > 14) {
+    const cleaned = normalizeScannedBarcode(rawCode);
+    if (!cleaned) {
       setError(
         isTr
           ? 'Lütfen geçerli bir barkod numarası girin (8–14 rakam).'
@@ -72,7 +132,7 @@ export const BarcodeModalContent: React.FC<BarcodeModalContentProps> = ({
       return;
     }
 
-    await stopScanner();
+    stopCamera();
     setLoading(true);
     setError('');
     setNotFoundCode('');
@@ -103,61 +163,134 @@ export const BarcodeModalContent: React.FC<BarcodeModalContentProps> = ({
     if (product || loading || notFoundCode) return;
 
     let cancelled = false;
+    let scanTimer: ReturnType<typeof setTimeout> | null = null;
     scannedRef.current = false;
     setCameraError('');
 
-    const start = async () => {
-      try {
-        const html5Qr = new Html5Qrcode(READER_ID, {
-          formatsToSupport: [
-            Html5QrcodeSupportedFormats.EAN_13,
-            Html5QrcodeSupportedFormats.EAN_8,
-            Html5QrcodeSupportedFormats.UPC_A,
-            Html5QrcodeSupportedFormats.UPC_E,
-            Html5QrcodeSupportedFormats.CODE_128,
-          ],
-          verbose: false,
-        });
-        scannerRef.current = html5Qr;
-
-        await html5Qr.start(
-          { facingMode: 'environment' },
-          {
-            fps: 10,
-            qrbox: { width: 240, height: 120 },
-          },
-          (decodedText) => {
-            if (cancelled || scannedRef.current) return;
-            scannedRef.current = true;
-            setManualCode(decodedText);
-            void lookupBarcode(decodedText);
-          },
-          () => {
-            // ignore per-frame decode misses
-          }
+    const startCameraAndScan = async () => {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        setCameraError(
+          isTr
+            ? 'Tarayıcı/cihaz kamera erişimini desteklemiyor. Barkod numarasını aşağıya yazabilirsiniz.'
+            : 'Camera access is not supported here. Enter the barcode manually below.'
         );
+        return;
+      }
 
-        if (cancelled) {
-          await stopScanner();
-        } else {
-          scanningRef.current = true;
-        }
+      // Warm up WASM binary in parallel with camera acquisition
+      void ensureZXingReady().catch(() => undefined);
+
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: {
+            facingMode: { ideal: 'environment' },
+            width: { ideal: 1920, min: 640 },
+            height: { ideal: 1080, min: 480 },
+          },
+        });
       } catch {
-        if (!cancelled) {
-          setCameraError(
-            isTr
-              ? 'Kamera açılamadı. Tarayıcı/uygulama kamera iznini kontrol edin veya barkod numarasını aşağıya yazın.'
-              : 'Camera could not start. Check permission or enter the barcode manually below.'
-          );
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: { facingMode: 'environment' },
+          });
+        } catch {
+          if (!cancelled) {
+            setCameraError(
+              isTr
+                ? 'Kamera açılamadı. Tarayıcı/uygulama kamera iznini kontrol edin veya barkod numarasını aşağıya yazın.'
+                : 'Camera could not start. Check permission or enter the barcode manually below.'
+            );
+          }
+          return;
         }
       }
+
+      if (cancelled) {
+        for (const track of stream.getTracks()) track.stop();
+        return;
+      }
+
+      streamRef.current = stream;
+      const track = stream.getVideoTracks()[0] ?? null;
+      trackRef.current = track;
+
+      const video = videoRef.current;
+      if (!video) return;
+      video.srcObject = stream;
+      try {
+        await video.play();
+      } catch {
+        // Ignore play interruption
+      }
+
+      if (track && typeof track.getCapabilities === 'function') {
+        try {
+          const caps = track.getCapabilities() as ExtendedMediaTrackCapabilities;
+          if (Array.isArray(caps.focusMode)) {
+            focusModesRef.current = caps.focusMode;
+            if (caps.focusMode.includes('continuous')) {
+              await applyTrackAdvanced({ focusMode: 'continuous' });
+            }
+          }
+          if (caps.torch) {
+            setTorchSupported(true);
+          }
+          if (caps.zoom && caps.zoom.max >= 2) {
+            setZoomCaps({ min: caps.zoom.min, max: caps.zoom.max });
+            setZoomLevel(Math.max(caps.zoom.min, 1));
+          }
+        } catch {
+          // Capabilities inspection unsupported on some WebViews
+        }
+      }
+
+      let frameIndex = 0;
+
+      const tick = async () => {
+        if (cancelled || scannedRef.current) return;
+
+        const currentVideo = videoRef.current;
+        const currentCanvas = canvasRef.current;
+        if (currentVideo && currentCanvas) {
+          try {
+            const decoded = await detectBarcodeFromVideo(
+              currentVideo,
+              currentCanvas,
+              frameIndex++
+            );
+            if (decoded && !cancelled && !scannedRef.current) {
+              scannedRef.current = true;
+              if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                navigator.vibrate(40);
+              }
+              setManualCode(decoded);
+              void lookupBarcode(decoded);
+              return;
+            }
+          } catch {
+            // Keep scanning on transient decode errors
+          }
+        }
+
+        if (!cancelled && !scannedRef.current) {
+          scanTimer = setTimeout(() => {
+            void tick();
+          }, 110);
+        }
+      };
+
+      void tick();
     };
 
-    void start();
+    void startCameraAndScan();
 
     return () => {
       cancelled = true;
-      void stopScanner();
+      if (scanTimer) clearTimeout(scanTimer);
+      stopCamera();
     };
   }, [scanSession, product, loading, notFoundCode]);
 
@@ -209,7 +342,7 @@ export const BarcodeModalContent: React.FC<BarcodeModalContentProps> = ({
         <button
           type="button"
           onClick={() => {
-            void stopScanner();
+            stopCamera();
             onSwitchToPhoto();
           }}
           className="w-full py-3.5 rounded-2xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-bold text-sm flex items-center justify-center gap-2"
@@ -379,8 +512,62 @@ export const BarcodeModalContent: React.FC<BarcodeModalContentProps> = ({
 
   return (
     <div className="space-y-4">
-      <div className="relative rounded-3xl overflow-hidden bg-neutral-950 border border-neutral-800 min-h-[220px] flex items-center justify-center">
-        <div id={READER_ID} className="w-full" />
+      <div
+        onClick={() => void handleTapRefocus()}
+        className="relative rounded-3xl overflow-hidden bg-neutral-950 border border-neutral-800 aspect-[4/3] min-h-[240px] flex items-center justify-center"
+      >
+        <video
+          ref={videoRef}
+          playsInline
+          muted
+          autoPlay
+          className="w-full h-full object-cover"
+        />
+        <canvas ref={canvasRef} className="hidden" />
+
+        {/* Viewfinder targeting guide for 1D retail barcodes */}
+        {!cameraError && (
+          <>
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+              <div className="w-[78%] h-[46%] relative rounded-2xl shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]">
+                <span className="absolute top-0 left-0 w-6 h-6 border-t-3 border-l-3 border-emerald-400 rounded-tl-xl" />
+                <span className="absolute top-0 right-0 w-6 h-6 border-t-3 border-r-3 border-emerald-400 rounded-tr-xl" />
+                <span className="absolute bottom-0 left-0 w-6 h-6 border-b-3 border-l-3 border-emerald-400 rounded-bl-xl" />
+                <span className="absolute bottom-0 right-0 w-6 h-6 border-b-3 border-r-3 border-emerald-400 rounded-br-xl" />
+                <div className="absolute inset-x-4 top-1/2 -translate-y-1/2 h-[2px] bg-emerald-400/80 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
+              </div>
+            </div>
+
+            {(torchSupported || zoomCaps) && (
+              <div className="absolute top-3 right-3 flex items-center gap-2 z-10">
+                {zoomCaps && (
+                  <button
+                    type="button"
+                    onClick={(e) => void handleToggleZoom(e)}
+                    className="px-2.5 py-1.5 rounded-xl bg-black/55 backdrop-blur-md text-white text-xs font-bold border border-white/15"
+                  >
+                    {zoomLevel >= 1.5 ? '2x' : '1x'}
+                  </button>
+                )}
+                {torchSupported && (
+                  <button
+                    type="button"
+                    onClick={(e) => void handleToggleTorch(e)}
+                    aria-label={isTr ? 'Flaş' : 'Torch'}
+                    className={`p-2 rounded-xl backdrop-blur-md border transition ${
+                      torchOn
+                        ? 'bg-amber-400 text-neutral-900 border-amber-300'
+                        : 'bg-black/55 text-white border-white/15'
+                    }`}
+                  >
+                    <Zap className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+            )}
+          </>
+        )}
+
         {cameraError && (
           <div className="absolute inset-0 bg-neutral-900/95 p-5 flex flex-col items-center justify-center text-center gap-2">
             <Camera className="w-7 h-7 text-neutral-400" />
@@ -391,8 +578,8 @@ export const BarcodeModalContent: React.FC<BarcodeModalContentProps> = ({
 
       <p className="text-xs text-neutral-400 text-center">
         {isTr
-          ? 'Kamerayı paketin arkasındaki barkoda tutun veya numarayı elle girin'
-          : 'Point camera at the barcode or enter the digits manually'}
+          ? 'Barkodu yeşil çizginin içine hizalayın veya numarayı elle girin'
+          : 'Align barcode with the green guide or enter the digits manually'}
       </p>
 
       <div className="flex gap-2">
@@ -428,7 +615,7 @@ export const BarcodeModalContent: React.FC<BarcodeModalContentProps> = ({
       <button
         type="button"
         onClick={() => {
-          void stopScanner();
+          stopCamera();
           onSwitchToPhoto();
         }}
         className="w-full py-3 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60 text-xs font-bold text-neutral-600 dark:text-neutral-300 flex items-center justify-center gap-2 hover:border-emerald-500 transition"
