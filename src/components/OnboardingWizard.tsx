@@ -861,25 +861,35 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
               {/* 3 Stat Cards: BMI, BMR, TDEE */}
               <div className="grid grid-cols-3 gap-2.5 mb-4">
                 <div className="rounded-2xl bg-blue-50/80 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-500/20 p-3 text-center">
-                  <div className="text-[11px] font-semibold text-neutral-500">BMI</div>
+                  <div className="text-[11px] font-semibold text-neutral-500">
+                    {isTr ? 'BMI · Kitle İndeksi' : 'BMI'}
+                  </div>
                   <div className="text-xl font-extrabold text-blue-600 dark:text-blue-400 my-0.5">
                     {String(bmi).replace('.', isTr ? ',' : '.')}
                   </div>
                   <div className="text-[11px] text-neutral-500">{bmiInfo.label}</div>
                 </div>
                 <div className="rounded-2xl bg-emerald-50/80 dark:bg-emerald-500/10 border border-emerald-100 dark:border-emerald-500/20 p-3 text-center">
-                  <div className="text-[11px] font-semibold text-neutral-500">BMR</div>
+                  <div className="text-[11px] font-semibold text-neutral-500">
+                    {isTr ? 'BMR · Bazal Yakım' : 'BMR'}
+                  </div>
                   <div className="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 my-0.5">
                     {goals.bmr}
                   </div>
-                  <div className="text-[11px] text-neutral-500">kcal/{isTr ? 'gün' : 'day'}</div>
+                  <div className="text-[11px] text-neutral-500 leading-tight">
+                    {isTr ? 'Dinlenirken yakılan' : 'Resting burn'}
+                  </div>
                 </div>
                 <div className="rounded-2xl bg-amber-50/80 dark:bg-amber-500/10 border border-amber-100 dark:border-amber-500/20 p-3 text-center">
-                  <div className="text-[11px] font-semibold text-neutral-500">TDEE</div>
+                  <div className="text-[11px] font-semibold text-neutral-500">
+                    {isTr ? 'TDEE · Günlük Yakım' : 'TDEE'}
+                  </div>
                   <div className="text-xl font-extrabold text-amber-600 dark:text-amber-400 my-0.5">
                     {goals.tdee}
                   </div>
-                  <div className="text-[11px] text-neutral-500">kcal/{isTr ? 'gün' : 'day'}</div>
+                  <div className="text-[11px] text-neutral-500 leading-tight">
+                    {isTr ? 'Günlük toplam harcama' : 'Daily total burn'}
+                  </div>
                 </div>
               </div>
 
