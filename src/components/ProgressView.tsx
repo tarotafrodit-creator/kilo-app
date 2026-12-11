@@ -27,7 +27,7 @@ interface ProgressViewProps {
   onOpenAddWeight: () => void;
 }
 
-type RangeFilter = '90d' | '6m' | '1y' | 'all';
+type RangeFilter = '1m' | '3m' | '6m' | '1y';
 type WeekOffset = 0 | 1 | 2 | 3;
 
 export const ProgressView: React.FC<ProgressViewProps> = ({
@@ -38,7 +38,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
   language,
   onOpenAddWeight,
 }) => {
-  const [rangeFilter, setRangeFilter] = useState<RangeFilter>('90d');
+  const [rangeFilter, setRangeFilter] = useState<RangeFilter>('1m');
   const [weekOffset, setWeekOffset] = useState<WeekOffset>(0);
   const [showBmiInfo, setShowBmiInfo] = useState(false);
 
@@ -66,11 +66,13 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
   // BMI bar marker percent (15 to 38 range mapped 0..100%)
   const bmiMarkerPct = Math.min(97, Math.max(3, ((bmi - 15) / (38 - 15)) * 100));
 
+  const dailyCalorieGoal = useMemo(() => calculateNutritionGoals(profile).calories, [profile]);
+
   // Filter weight history by timeframe
   const filteredWeights = useMemo(() => {
     const sorted = [...weightHistory].sort((a, b) => a.date.localeCompare(b.date));
-    if (rangeFilter === 'all') return sorted;
-    const days = rangeFilter === '90d' ? 90 : rangeFilter === '6m' ? 180 : 365;
+    const days =
+      rangeFilter === '1m' ? 30 : rangeFilter === '3m' ? 90 : rangeFilter === '6m' ? 180 : 365;
     const cutoff = new Date();
     cutoff.setDate(cutoff.getDate() - days);
     const cutoffKey = formatDateKey(cutoff);
@@ -262,10 +264,10 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
       <div className="grid grid-cols-4 bg-neutral-100 dark:bg-neutral-900 p-1 rounded-2xl border border-neutral-200/60 dark:border-neutral-800">
         {(
           [
-            { id: '90d', label: tr.days90 },
+            { id: '1m', label: isTr ? '1 Ay' : '1 Mo' },
+            { id: '3m', label: isTr ? '3 Ay' : '3 Mo' },
             { id: '6m', label: tr.months6 },
             { id: '1y', label: tr.year1 },
-            { id: 'all', label: tr.all },
           ] as { id: RangeFilter; label: string }[]
         ).map((tab) => (
           <button
@@ -338,14 +340,23 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
             <div className="grid grid-cols-7 gap-2 items-end h-32">
               {weeklyCalorieDays.map((d) => {
                 const heightPct = Math.max(6, Math.round((d.totalCal / maxWeekCal) * 100));
+                const isOverGoal = d.totalCal > dailyCalorieGoal;
                 return (
                   <div key={d.dateKey} className="flex flex-col items-center h-full justify-end">
-                    <span className="text-[11px] font-semibold text-neutral-400 mb-1">
+                    <span
+                      className={`text-[11px] font-semibold mb-1 ${
+                        isOverGoal ? 'text-rose-500 font-bold' : 'text-neutral-400'
+                      }`}
+                    >
                       {d.totalCal > 0 ? d.totalCal : ''}
                     </span>
                     <div className="w-full max-w-[26px] h-24 bg-neutral-100 dark:bg-neutral-800 rounded-lg flex items-end overflow-hidden">
                       <div
-                        className="w-full bg-neutral-900 dark:bg-emerald-400 rounded-lg transition-all duration-300"
+                        className={`w-full rounded-lg transition-all duration-300 ${
+                          isOverGoal
+                            ? 'bg-rose-500'
+                            : 'bg-neutral-900 dark:bg-emerald-400'
+                        }`}
                         style={{ height: `${d.totalCal > 0 ? heightPct : 0}%` }}
                       />
                     </div>
