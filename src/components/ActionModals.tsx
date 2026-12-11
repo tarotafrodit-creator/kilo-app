@@ -1661,8 +1661,13 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                   <label className="text-xs text-neutral-400">{isTr ? 'Yaş' : 'Age'}</label>
                   <input
                     type="number"
-                    value={personalDraft.age}
-                    onChange={(e) => setPersonalDraft({ ...personalDraft, age: Number(e.target.value) })}
+                    value={personalDraft.age === 0 ? '' : personalDraft.age}
+                    onChange={(e) =>
+                      setPersonalDraft({
+                        ...personalDraft,
+                        age: e.target.value === '' ? 0 : Number(e.target.value),
+                      })
+                    }
                     className="w-full mt-1 px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900"
                   />
                 </div>
@@ -1670,9 +1675,12 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                   <label className="text-xs text-neutral-400">{isTr ? 'Boy (cm)' : 'Height (cm)'}</label>
                   <input
                     type="number"
-                    value={personalDraft.heightCm}
+                    value={personalDraft.heightCm === 0 ? '' : personalDraft.heightCm}
                     onChange={(e) =>
-                      setPersonalDraft({ ...personalDraft, heightCm: Number(e.target.value) })
+                      setPersonalDraft({
+                        ...personalDraft,
+                        heightCm: e.target.value === '' ? 0 : Number(e.target.value),
+                      })
                     }
                     className="w-full mt-1 px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900"
                   />
@@ -1727,8 +1735,13 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                   <label className="text-xs text-neutral-400">{isTr ? 'Kalori (kcal)' : 'Calories'}</label>
                   <input
                     type="number"
-                    value={goalsDraft.calories}
-                    onChange={(e) => setGoalsDraft({ ...goalsDraft, calories: Number(e.target.value) })}
+                    value={goalsDraft.calories === 0 ? '' : goalsDraft.calories}
+                    onChange={(e) =>
+                      setGoalsDraft({
+                        ...goalsDraft,
+                        calories: e.target.value === '' ? 0 : Number(e.target.value),
+                      })
+                    }
                     className="w-full mt-1 px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 font-bold"
                   />
                 </div>
@@ -1737,9 +1750,12 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                   <input
                     type="number"
                     step="0.1"
-                    value={goalsDraft.waterLiters}
+                    value={goalsDraft.waterLiters === 0 ? '' : goalsDraft.waterLiters}
                     onChange={(e) =>
-                      setGoalsDraft({ ...goalsDraft, waterLiters: Number(e.target.value) })
+                      setGoalsDraft({
+                        ...goalsDraft,
+                        waterLiters: e.target.value === '' ? 0 : Number(e.target.value),
+                      })
                     }
                     className="w-full mt-1 px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 font-bold"
                   />
@@ -1748,8 +1764,13 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                   <label className="text-xs text-neutral-400">Protein (g)</label>
                   <input
                     type="number"
-                    value={goalsDraft.proteinG}
-                    onChange={(e) => setGoalsDraft({ ...goalsDraft, proteinG: Number(e.target.value) })}
+                    value={goalsDraft.proteinG === 0 ? '' : goalsDraft.proteinG}
+                    onChange={(e) =>
+                      setGoalsDraft({
+                        ...goalsDraft,
+                        proteinG: e.target.value === '' ? 0 : Number(e.target.value),
+                      })
+                    }
                     className="w-full mt-1 px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 font-bold"
                   />
                 </div>
@@ -1757,8 +1778,13 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                   <label className="text-xs text-neutral-400">{isTr ? 'Karbonhidrat (g)' : 'Carbs (g)'}</label>
                   <input
                     type="number"
-                    value={goalsDraft.carbsG}
-                    onChange={(e) => setGoalsDraft({ ...goalsDraft, carbsG: Number(e.target.value) })}
+                    value={goalsDraft.carbsG === 0 ? '' : goalsDraft.carbsG}
+                    onChange={(e) =>
+                      setGoalsDraft({
+                        ...goalsDraft,
+                        carbsG: e.target.value === '' ? 0 : Number(e.target.value),
+                      })
+                    }
                     className="w-full mt-1 px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 font-bold"
                   />
                 </div>
@@ -1766,8 +1792,13 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                   <label className="text-xs text-neutral-400">{isTr ? 'Yağ (g)' : 'Fat (g)'}</label>
                   <input
                     type="number"
-                    value={goalsDraft.fatG}
-                    onChange={(e) => setGoalsDraft({ ...goalsDraft, fatG: Number(e.target.value) })}
+                    value={goalsDraft.fatG === 0 ? '' : goalsDraft.fatG}
+                    onChange={(e) =>
+                      setGoalsDraft({
+                        ...goalsDraft,
+                        fatG: e.target.value === '' ? 0 : Number(e.target.value),
+                      })
+                    }
                     className="w-full mt-1 px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 font-bold"
                   />
                 </div>
@@ -1815,11 +1846,11 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                   <input
                     type="number"
                     step="0.1"
-                    value={weightGoalDraft.currentWeightKg}
+                    value={weightGoalDraft.currentWeightKg === 0 ? '' : weightGoalDraft.currentWeightKg}
                     onChange={(e) =>
                       setWeightGoalDraft({
                         ...weightGoalDraft,
-                        currentWeightKg: Number(e.target.value),
+                        currentWeightKg: e.target.value === '' ? 0 : Number(e.target.value),
                       })
                     }
                     className="w-full mt-1 px-3 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 font-bold"
@@ -1830,11 +1861,11 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                   <input
                     type="number"
                     step="0.1"
-                    value={weightGoalDraft.targetWeightKg}
+                    value={weightGoalDraft.targetWeightKg === 0 ? '' : weightGoalDraft.targetWeightKg}
                     onChange={(e) =>
                       setWeightGoalDraft({
                         ...weightGoalDraft,
-                        targetWeightKg: Number(e.target.value),
+                        targetWeightKg: e.target.value === '' ? 0 : Number(e.target.value),
                       })
                     }
                     className="w-full mt-1 px-3 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 font-bold"
