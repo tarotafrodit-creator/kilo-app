@@ -548,57 +548,57 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
             </div>
           )}
 
-          {/* STEP 4: Social Proof (Screenshot 10) */}
+          {/* STEP 4: Honest Feature Highlights */}
           {step === 4 && (
             <div className="flex-1 flex flex-col justify-center animate-fade-in">
               <h1 className="text-[28px] font-extrabold text-center leading-tight tracking-tight mb-6">
-                {isTr ? "Kilo'yla Hedefine Ulaş" : 'Reach Your Goal with Kilo'}
+                {isTr ? "KiloVer'le Hedefine Ulaş" : 'Reach Your Goal with KiloVer'}
               </h1>
 
               <div className="rounded-3xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 p-5 mb-5">
                 <div className="flex items-start justify-between gap-2 mb-2.5">
-                  <span className="font-bold text-sm">{isTr ? "Kilo'yla" : 'With Kilo'}</span>
+                  <span className="font-bold text-sm">{isTr ? "KiloVer'le" : 'With KiloVer'}</span>
                   <span className="text-xs text-neutral-500 text-right leading-tight">
                     {isTr
-                      ? "Kullanıcılarımızın %78'i ilk 3 ayda hedefine ulaştı"
-                      : '78% of users reached their goal within 3 months'}
+                      ? 'Düzenli takip ile net kalori ve makro kontrolü'
+                      : 'Consistent calorie & macro tracking'}
                   </span>
                 </div>
                 <div className="w-full h-9 rounded-xl bg-neutral-200 dark:bg-neutral-800 overflow-hidden mb-5">
-                  <div className="h-full w-[78%] rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-400 flex items-center pl-3.5 text-white font-bold text-sm">
-                    78%
+                  <div className="h-full w-[88%] rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-400 flex items-center pl-3.5 text-white font-bold text-sm">
+                    {isTr ? 'Planlı & Ölçülü' : 'Planned & Tracked'}
                   </div>
                 </div>
 
                 <div className="text-sm font-semibold mb-2">
-                  {isTr ? 'Uygulama kullanmadan' : 'Without an app'}
+                  {isTr ? 'Takipsiz ilerleme' : 'Without tracking'}
                 </div>
                 <div className="w-full h-9 rounded-xl bg-neutral-200 dark:bg-neutral-800 overflow-hidden">
-                  <div className="h-full w-[26%] rounded-xl bg-neutral-400/70 flex items-center pl-3.5 text-neutral-900 font-bold text-sm">
-                    23%
+                  <div className="h-full w-[32%] rounded-xl bg-neutral-400/70 flex items-center pl-3.5 text-neutral-900 font-bold text-sm">
+                    {isTr ? 'Tahmini' : 'Guesswork'}
                   </div>
                 </div>
               </div>
 
               <div className="grid grid-cols-3 gap-2.5 mb-6">
                 <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-3.5 text-center">
-                  <div className="text-amber-400 text-lg mb-1">★</div>
-                  <div className="text-xs font-bold">{isTr ? '4.8 Puan' : '4.8 Rating'}</div>
+                  <div className="text-lg mb-1">📸</div>
+                  <div className="text-xs font-bold">{isTr ? 'AI Fotoğraf' : 'AI Photo'}</div>
                 </div>
                 <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-3.5 text-center">
-                  <div className="text-neutral-500 text-lg mb-1">📱</div>
-                  <div className="text-xs font-bold">100K+</div>
+                  <div className="text-lg mb-1">🏷️</div>
+                  <div className="text-xs font-bold">{isTr ? 'Barkod Tara' : 'Barcode'}</div>
                 </div>
                 <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-3.5 text-center">
                   <Trophy className="w-5 h-5 text-amber-500 mx-auto mb-1" />
-                  <div className="text-xs font-bold">{isTr ? '#1 Sağlık' : '#1 Health'}</div>
+                  <div className="text-xs font-bold">{isTr ? 'Türk Mutfağı' : 'Local Meals'}</div>
                 </div>
               </div>
 
               <p className="text-sm text-neutral-500 dark:text-neutral-400 text-center leading-relaxed px-2">
                 {isTr
-                  ? 'Kilo, kalori ve egzersiz takibi süreçlerini çok kolay ve sürdürülebilir hale getirir. Yapay zeka destekli fotoğraf ve metin analizleriyle hedefine ulaşman çok daha kolay!'
-                  : 'Kilo makes tracking calories and workouts effortless. Reach your goals faster with AI photo and meal analysis!'}
+                  ? 'KiloVer, kalori ve egzersiz takibi süreçlerini çok kolay ve sürdürülebilir hale getirir. Yapay zeka destekli fotoğraf, barkod ve metin analizleriyle hedefine ulaşman çok daha kolay!'
+                  : 'KiloVer makes tracking calories and workouts effortless. Reach your goals faster with AI photo, barcode, and meal analysis!'}
               </p>
             </div>
           )}
