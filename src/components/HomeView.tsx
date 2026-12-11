@@ -141,25 +141,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
       {/* Top Header (Screenshot 4) */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          {/* Green Apple Scan Logo */}
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 flex items-center justify-center relative">
-            <svg viewBox="0 0 28 28" className="w-7 h-7 text-emerald-500" fill="none">
-              <path
-                d="M4 9V6a2 2 0 0 1 2-2h3M19 4h3a2 2 0 0 1 2 2v3M24 19v3a2 2 0 0 1-2 2h-3M9 24H6a2 2 0 0 1-2-2v-3"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-              <path
-                d="M14 9.5c1.5-1.5 4-1 4.5 1.2.6 2.8-1.5 6.8-4.5 6.8s-5.1-4-4.5-6.8c.5-2.2 3-2.7 4.5-1.2Z"
-                fill="currentColor"
-                fillOpacity="0.25"
-                stroke="currentColor"
-                strokeWidth="1.6"
-              />
-            </svg>
-          </div>
-          <span className="text-[1.65rem] font-extrabold tracking-tight">{tr.appName}</span>
+          <img src="/icon.svg" alt={tr.appName} className="w-10 h-10 rounded-xl shadow-sm" />
+          <span className="text-[1.65rem] font-extrabold tracking-tight text-neutral-900 dark:text-white">
+            Kilo<span className="text-emerald-500">Ver</span>
+          </span>
         </div>
 
         <div className="flex items-center gap-2">

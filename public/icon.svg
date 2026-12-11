@@ -1,51 +1,126 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#111827" />
-      <stop offset="100%" stop-color="#05070A" />
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F9FBFD" />
+      <stop offset="100%" stop-color="#F4F8FB" />
     </linearGradient>
-    <linearGradient id="emerald" x1="120" y1="110" x2="392" y2="400" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#4ADE80" />
-      <stop offset="100%" stop-color="#10B981" />
+    <linearGradient id="appleGrad" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#36DC72" />
+      <stop offset="55%" stop-color="#19BE6D" />
+      <stop offset="100%" stop-color="#0EA073" />
     </linearGradient>
-    <radialGradient id="glow" cx="50%" cy="48%" r="45%">
-      <stop offset="0%" stop-color="#22C55E" stop-opacity="0.28" />
-      <stop offset="100%" stop-color="#22C55E" stop-opacity="0" />
-    </radialGradient>
+    <linearGradient id="leafGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#15B46B" />
+      <stop offset="100%" stop-color="#3AE074" />
+    </linearGradient>
+    <linearGradient id="ribbonBackGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#097398" />
+      <stop offset="100%" stop-color="#0D8BB2" />
+    </linearGradient>
+    <linearGradient id="ribbonDiagGrad" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#17C1DF" />
+      <stop offset="100%" stop-color="#0795BC" />
+    </linearGradient>
+    <linearGradient id="ribbonArrowGrad" x1="0%" y1="40%" x2="100%" y2="90%">
+      <stop offset="0%" stop-color="#089AC0" />
+      <stop offset="48%" stop-color="#18C3DF" />
+      <stop offset="100%" stop-color="#0B9EC4" />
+    </linearGradient>
+    <clipPath id="appleClip">
+      <path d="M 256 177
+               C 238 158, 198 155, 168 178
+               C 138 201, 129 248, 142 296
+               C 154 342, 184 388, 218 393
+               C 236 396, 246 385, 256 385
+               C 266 385, 276 396, 294 393
+               C 328 388, 358 342, 370 296
+               C 383 248, 374 201, 344 178
+               C 314 155, 274 158, 256 177 Z" />
+    </clipPath>
   </defs>
 
-  <!-- Rounded App Icon Background -->
-  <rect width="512" height="512" rx="116" fill="url(#bg)" />
-  <circle cx="256" cy="256" r="210" fill="url(#glow)" />
+  <rect width="512" height="512" fill="url(#bgGrad)" />
 
-  <!-- AI Scan Frame Corners -->
-  <path
-    d="M112 178V142C112 125.431 125.431 112 142 112H178M334 112H370C386.569 112 400 125.431 400 142V178M400 334V370C400 386.569 386.569 400 370 400H334M178 400H142C125.431 400 112 386.569 112 370V334"
-    stroke="url(#emerald)"
-    stroke-width="24"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  />
+  <!-- Layer 1: Back-right dark teal ribbon smoothly meeting outer-right fold -->
+  <path d="M 332 162 C 378 154, 412 168, 416 202 L 392 200 C 390 182, 366 177, 336 181 Z" fill="url(#ribbonBackGrad)" />
 
-  <!-- Apple Leaf -->
-  <path
-    d="M258 158C262 132 284 118 308 122C306 146 286 164 258 158Z"
-    fill="url(#emerald)"
-  />
+  <!-- Layer 1b: Back-left dark teal ribbon smoothly meeting left fold -->
+  <path d="M 142 254 C 107 268, 92 293, 96 318 L 116 306 C 115 291, 127 278, 146 270 Z" fill="url(#ribbonBackGrad)" />
 
-  <!-- Stylized Apple Silhouette -->
-  <path
-    d="M256 184C286 158 340 166 350 222C362 286 318 366 276 366C264 366 260 358 256 358C252 358 248 366 236 366C194 366 150 286 162 222C172 166 226 158 256 184Z"
-    fill="url(#emerald)"
-    fill-opacity="0.22"
-    stroke="url(#emerald)"
-    stroke-width="18"
-    stroke-linejoin="round"
-  />
+  <!-- Layer 2: Apple body -->
+  <path d="M 256 177
+           C 238 158, 198 155, 168 178
+           C 138 201, 129 248, 142 296
+           C 154 342, 184 388, 218 393
+           C 236 396, 246 385, 256 385
+           C 266 385, 276 396, 294 393
+           C 328 388, 358 342, 370 296
+           C 383 248, 374 201, 344 178
+           C 314 155, 274 158, 256 177 Z"
+        fill="url(#appleGrad)" />
 
-  <!-- AI Sparkle in Center -->
-  <path
-    d="M256 224L265 253L294 262L265 271L256 300L247 271L218 262L247 253L256 224Z"
-    fill="#FFFFFF"
-  />
+  <!-- Stem -->
+  <path d="M 255 178 C 254 155, 244 134, 224 118 C 221 115, 225 107, 232 110 C 252 122, 263 148, 263 176 Z" fill="url(#leafGrad)" />
+
+  <!-- Leaf -->
+  <path d="M 262 162 C 266 122, 294 93, 326 92 C 330 124, 304 162, 262 162 Z" fill="url(#leafGrad)" />
+
+  <!-- Layer 3: Inner scanner corner brackets -->
+  <g fill="none" stroke="#8CF5DF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 192 230 L 192 212 Q 192 198 206 198 L 224 198" />
+    <path d="M 288 198 L 306 198 Q 320 198 320 212 L 320 230" />
+    <path d="M 320 292 L 320 310 Q 320 324 306 324 L 288 324" />
+    <path d="M 224 324 L 206 324 Q 192 324 192 310 L 192 292" />
+  </g>
+
+  <!-- Layer 3b: 3 four-point AI sparkles -->
+  <g fill="#C2FFF5">
+    <path d="M 252 244 Q 254 266 274 268 Q 254 270 252 292 Q 250 270 230 268 Q 250 266 252 244 Z" />
+    <path d="M 286 224 Q 287.5 238 301 239.5 Q 287.5 241 286 255 Q 284.5 241 271 239.5 Q 284.5 238 286 224 Z" />
+    <path d="M 223 280 Q 224 289 233 290 Q 224 291 223 300 Q 222 291 213 290 Q 222 289 223 280 Z" />
+  </g>
+
+  <!-- Layer 4: Front diagonal ribbon sweeping from outer-right curve down-left -->
+  <path d="M 416 196
+           C 422 224, 398 258, 344 294
+           C 295 328, 226 346, 152 346
+           L 148 326
+           C 218 326, 284 308, 331 274
+           C 380 239, 399 208, 392 184
+           C 402 180, 413 185, 416 196 Z"
+        fill="#F8FAFC" stroke="#F8FAFC" stroke-width="5" stroke-linejoin="round" clip-path="url(#appleClip)" />
+  <path d="M 416 196
+           C 422 224, 398 258, 344 294
+           C 295 328, 226 346, 152 346
+           L 148 326
+           C 218 326, 284 308, 331 274
+           C 380 239, 399 208, 392 184
+           C 402 180, 413 185, 416 196 Z"
+        fill="url(#ribbonDiagGrad)" />
+
+  <!-- Layer 5: White separation stroke ONLY over the apple & diagonal ribbon overlap -->
+  <path d="M 150 342
+           C 172 344, 194 340, 214 334
+           C 266 318, 304 316, 326 336
+           C 338 347, 346 359, 353 372
+           L 373 359
+           C 364 343, 354 328, 340 315
+           C 310 288, 260 293, 206 311
+           C 184 318, 165 322, 148 322 Z"
+        fill="#F8FAFC" stroke="#F8FAFC" stroke-width="7" stroke-linejoin="round" />
+
+  <!-- Continuous foreground wrapping arrow -->
+  <path d="M 96 317
+           C 104 347, 154 352, 214 334
+           C 266 318, 304 316, 326 336
+           C 338 347, 346 359, 353 372
+           L 335 385
+           L 397 416
+           L 391 347
+           L 373 359
+           C 364 343, 354 328, 340 315
+           C 310 288, 260 293, 206 311
+           C 150 329, 118 322, 115 301
+           C 103 302, 95 309, 96 317 Z"
+        fill="url(#ribbonArrowGrad)" />
 </svg>

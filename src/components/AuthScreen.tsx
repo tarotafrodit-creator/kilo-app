@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronLeft, Loader2, Lock, Mail, Sparkles } from 'lucide-react';
+import { ChevronLeft, Loader2, Lock, Mail } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { Browser } from '@capacitor/browser';
 import { NATIVE_OAUTH_REDIRECT, supabase } from '../services/supabase';
@@ -108,15 +108,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             </button>
           )}
           <div className="flex items-center gap-2.5 mb-6">
-            <div className="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 flex items-center justify-center text-emerald-600">
-              <Sparkles className="w-6 h-6" />
-            </div>
+            <img src="/icon.svg" alt="KiloVer" className="w-11 h-11 rounded-2xl shadow-sm" />
             <div>
-              <span className="text-2xl font-extrabold tracking-tight block leading-none">
-                Kilo
+              <span className="text-2xl font-extrabold tracking-tight block leading-none text-neutral-900 dark:text-white">
+                Kilo<span className="text-emerald-500">Ver</span>
               </span>
               <span className="text-xs text-neutral-400">
-                {isTr ? 'Yapay Zeka Destekli Beslenme' : 'AI Nutrition & Weight Tracker'}
+                {isTr ? 'AI Kalori Analizi' : 'AI Calorie Analysis'}
               </span>
             </div>
           </div>
