@@ -66,7 +66,8 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
   // BMI bar marker percent (15 to 38 range mapped 0..100%)
   const bmiMarkerPct = Math.min(97, Math.max(3, ((bmi - 15) / (38 - 15)) * 100));
 
-  const dailyCalorieGoal = useMemo(() => calculateNutritionGoals(profile).calories, [profile]);
+  const nutritionGoals = useMemo(() => calculateNutritionGoals(profile), [profile]);
+  const dailyCalorieGoal = nutritionGoals.calories;
 
   // Filter weight history by timeframe
   const filteredWeights = useMemo(() => {
@@ -429,6 +430,28 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
               : 'Body Mass Index (BMI) = Weight (kg) / Height (m)². According to WHO, 18.5 – 24.9 is considered normal.'}
           </div>
         )}
+
+        {/* BMR & TDEE */}
+        <div className="grid grid-cols-2 gap-2.5 mt-4 pt-4 border-t border-neutral-100 dark:border-neutral-800">
+          <div className="rounded-2xl bg-neutral-50 dark:bg-neutral-900/70 p-3">
+            <div className="text-[11px] font-bold text-neutral-500">BMR</div>
+            <div className="text-lg font-extrabold text-neutral-900 dark:text-white mt-0.5">
+              {nutritionGoals.bmr} <span className="text-xs font-semibold text-neutral-400">kcal</span>
+            </div>
+            <div className="text-[11px] text-neutral-400 mt-0.5">
+              {isTr ? 'Bazal Metabolizma' : 'Basal Metabolic Rate'}
+            </div>
+          </div>
+          <div className="rounded-2xl bg-neutral-50 dark:bg-neutral-900/70 p-3">
+            <div className="text-[11px] font-bold text-neutral-500">TDEE</div>
+            <div className="text-lg font-extrabold text-neutral-900 dark:text-white mt-0.5">
+              {nutritionGoals.tdee} <span className="text-xs font-semibold text-neutral-400">kcal</span>
+            </div>
+            <div className="text-[11px] text-neutral-400 mt-0.5">
+              {isTr ? 'Günlük Harcama' : 'Daily Expenditure'}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
