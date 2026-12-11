@@ -352,14 +352,25 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
                       {d.totalCal > 0 ? d.totalCal : ''}
                     </span>
                     <div className="w-full max-w-[26px] h-24 bg-neutral-100 dark:bg-neutral-800 rounded-lg flex items-end overflow-hidden">
-                      <div
-                        className={`w-full rounded-lg transition-all duration-300 ${
-                          isOverGoal
-                            ? 'bg-rose-500'
-                            : 'bg-neutral-900 dark:bg-emerald-400'
-                        }`}
-                        style={{ height: `${d.totalCal > 0 ? heightPct : 0}%` }}
-                      />
+                      {isOverGoal ? (
+                        <div
+                          className="w-full rounded-lg overflow-hidden flex flex-col transition-all duration-300"
+                          style={{ height: `${heightPct}%` }}
+                        >
+                          <div
+                            className="w-full bg-rose-500 shrink-0"
+                            style={{
+                              height: `${Math.max(8, Math.round(((d.totalCal - dailyCalorieGoal) / d.totalCal) * 100))}%`,
+                            }}
+                          />
+                          <div className="w-full bg-neutral-900 dark:bg-emerald-400 flex-1" />
+                        </div>
+                      ) : (
+                        <div
+                          className="w-full bg-neutral-900 dark:bg-emerald-400 rounded-lg transition-all duration-300"
+                          style={{ height: `${d.totalCal > 0 ? heightPct : 0}%` }}
+                        />
+                      )}
                     </div>
                     <span className="text-xs font-semibold text-neutral-500 mt-1.5">
                       {d.label}

@@ -122,6 +122,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const remCarbs = Math.max(0, goals.carbsG - totals.carbs);
   const remFat = Math.max(0, goals.fatG - totals.fat);
 
+  const overProtein = Math.max(0, Math.round(totals.protein - goals.proteinG));
+  const overCarbs = Math.max(0, Math.round(totals.carbs - goals.carbsG));
+  const overFat = Math.max(0, Math.round(totals.fat - goals.fatG));
+
   const proteinPct = Math.min(100, Math.round((totals.protein / Math.max(1, goals.proteinG)) * 100));
   const carbsPct = Math.min(100, Math.round((totals.carbs / Math.max(1, goals.carbsG)) * 100));
   const fatPct = Math.min(100, Math.round((totals.fat / Math.max(1, goals.fatG)) * 100));
@@ -282,11 +286,25 @@ export const HomeView: React.FC<HomeViewProps> = ({
               {/* Protein */}
               <div className="rounded-2xl bg-white dark:bg-[#161920] border border-neutral-200/80 dark:border-neutral-800 p-3 shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
                 <div className="text-center text-2xl mb-2">🍗</div>
-                <div className="text-2xl font-extrabold text-center tracking-tight">
-                  {Math.round(remProtein)}g
+                <div
+                  className={`text-2xl font-extrabold text-center tracking-tight ${
+                    overProtein > 0 ? 'text-rose-500' : ''
+                  }`}
+                >
+                  {overProtein > 0 ? `+${overProtein}g` : `${Math.round(remProtein)}g`}
                 </div>
-                <div className="text-xs text-neutral-500 dark:text-neutral-400 text-center truncate mt-0.5 mb-2.5">
-                  {tr.proteinLeft}
+                <div
+                  className={`text-xs text-center truncate mt-0.5 mb-2.5 ${
+                    overProtein > 0
+                      ? 'text-rose-500 font-semibold'
+                      : 'text-neutral-500 dark:text-neutral-400'
+                  }`}
+                >
+                  {overProtein > 0
+                    ? language === 'tr'
+                      ? 'Protein Aştınız'
+                      : 'Protein Over'
+                    : tr.proteinLeft}
                 </div>
                 <div className="text-xs text-neutral-400 mb-1">{proteinPct}%</div>
                 <div className="h-2 w-full rounded-full bg-rose-100 dark:bg-rose-500/20 overflow-hidden">
@@ -300,11 +318,25 @@ export const HomeView: React.FC<HomeViewProps> = ({
               {/* Carbs */}
               <div className="rounded-2xl bg-white dark:bg-[#161920] border border-neutral-200/80 dark:border-neutral-800 p-3 shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
                 <div className="text-center text-2xl mb-2">🌾</div>
-                <div className="text-2xl font-extrabold text-center tracking-tight">
-                  {Math.round(remCarbs)}g
+                <div
+                  className={`text-2xl font-extrabold text-center tracking-tight ${
+                    overCarbs > 0 ? 'text-rose-500' : ''
+                  }`}
+                >
+                  {overCarbs > 0 ? `+${overCarbs}g` : `${Math.round(remCarbs)}g`}
                 </div>
-                <div className="text-xs text-neutral-500 dark:text-neutral-400 text-center truncate mt-0.5 mb-2.5">
-                  {tr.carbsLeft}
+                <div
+                  className={`text-xs text-center truncate mt-0.5 mb-2.5 ${
+                    overCarbs > 0
+                      ? 'text-rose-500 font-semibold'
+                      : 'text-neutral-500 dark:text-neutral-400'
+                  }`}
+                >
+                  {overCarbs > 0
+                    ? language === 'tr'
+                      ? 'Karb Aştınız'
+                      : 'Carbs Over'
+                    : tr.carbsLeft}
                 </div>
                 <div className="text-xs text-neutral-400 mb-1">{carbsPct}%</div>
                 <div className="h-2 w-full rounded-full bg-amber-100 dark:bg-amber-500/20 overflow-hidden">
@@ -318,11 +350,25 @@ export const HomeView: React.FC<HomeViewProps> = ({
               {/* Fat */}
               <div className="rounded-2xl bg-white dark:bg-[#161920] border border-neutral-200/80 dark:border-neutral-800 p-3 shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
                 <div className="text-center text-2xl mb-2">🧈</div>
-                <div className="text-2xl font-extrabold text-center tracking-tight">
-                  {Math.round(remFat)}g
+                <div
+                  className={`text-2xl font-extrabold text-center tracking-tight ${
+                    overFat > 0 ? 'text-rose-500' : ''
+                  }`}
+                >
+                  {overFat > 0 ? `+${overFat}g` : `${Math.round(remFat)}g`}
                 </div>
-                <div className="text-xs text-neutral-500 dark:text-neutral-400 text-center truncate mt-0.5 mb-2.5">
-                  {tr.fatLeft}
+                <div
+                  className={`text-xs text-center truncate mt-0.5 mb-2.5 ${
+                    overFat > 0
+                      ? 'text-rose-500 font-semibold'
+                      : 'text-neutral-500 dark:text-neutral-400'
+                  }`}
+                >
+                  {overFat > 0
+                    ? language === 'tr'
+                      ? 'Yağ Aştınız'
+                      : 'Fat Over'
+                    : tr.fatLeft}
                 </div>
                 <div className="text-xs text-neutral-400 mb-1">{fatPct}%</div>
                 <div className="h-2 w-full rounded-full bg-sky-100 dark:bg-sky-500/20 overflow-hidden">
