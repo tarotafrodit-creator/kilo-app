@@ -11,7 +11,7 @@ export interface ExercisePreset {
 }
 
 export const EXERCISE_PRESETS: ExercisePreset[] = [
-  { id: 'walk', nameTr: 'Tempolu Yürüyüş', nameEn: 'Brisk Walking', met: 4.3, emoji: '🚶', intensityTr: 'Orta', intensityEn: 'Moderate' },
+  { id: 'walk', nameTr: 'Yürüyüş', nameEn: 'Walking', met: 4.3, emoji: '🚶', intensityTr: 'Orta', intensityEn: 'Moderate' },
   { id: 'run', nameTr: 'Koşu', nameEn: 'Running', met: 9.8, emoji: '🏃', intensityTr: 'Yüksek', intensityEn: 'High' },
   { id: 'cycle', nameTr: 'Bisiklet', nameEn: 'Cycling', met: 7.5, emoji: '🚴', intensityTr: 'Orta-Yüksek', intensityEn: 'Med-High' },
   { id: 'weights', nameTr: 'Ağırlık Antrenmanı', nameEn: 'Weight Training', met: 5.5, emoji: '🏋️', intensityTr: 'Orta', intensityEn: 'Moderate' },

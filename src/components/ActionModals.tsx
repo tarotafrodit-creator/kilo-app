@@ -178,6 +178,9 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
   // Exercise state
   const [selectedExId, setSelectedExId] = useState(EXERCISE_PRESETS[0].id);
   const [exIntensity, setExIntensity] = useState<'low' | 'medium' | 'high'>('medium');
+  const [manualBurned, setManualBurned] = useState<number | null>(null);
+  const [editingBurned, setEditingBurned] = useState(false);
+  const burnDragRef = useRef<{ startY: number; startVal: number; moved: boolean } | null>(null);
   const [exDuration, setExDuration] = useState(30);
   const [customExName, setCustomExName] = useState('');
 
@@ -569,6 +572,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
   const estimatedBurned = Math.round(
     ((baseMet * 3.5 * profile.currentWeightKg) / 200) * exDuration
   );
+  const displayedBurned = manualBurned ?? estimatedBurned;
 
   const modalTitleMap: Record<Exclude<ActiveModalType, null>, string> = {
     photo: tr.photoAnalysis,
@@ -1325,6 +1329,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                         const defaultInt =
                           ex.met <= 3.5 ? 'low' : ex.met >= 7.8 ? 'high' : 'medium';
                         setExIntensity(defaultInt);
+                        setManualBurned(null);
                       }}
                       className={`p-3 rounded-2xl border-2 text-left transition flex items-center gap-2.5 ${
                         selected
@@ -1337,9 +1342,6 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                         <div className="text-xs font-bold truncate">
                           {isTr ? ex.nameTr : ex.nameEn}
                         </div>
-                        <div className="text-xs text-neutral-400">
-                          {isTr ? ex.intensityTr : ex.intensityEn}
-                        </div>
                       </div>
                     </button>
                   );
@@ -1349,6 +1351,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                   onClick={() => {
                     setSelectedExId('other');
                     setExIntensity('medium');
+                    setManualBurned(null);
                   }}
                   className={`col-span-2 p-3 rounded-2xl border-2 text-left transition flex items-center gap-2.5 ${
                     isCustomExercise
@@ -1383,7 +1386,10 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                     <button
                       key={opt.id}
                       type="button"
-                      onClick={() => setExIntensity(opt.id)}
+                      onClick={() => {
+                        setExIntensity(opt.id);
+                        setManualBurned(null);
+                      }}
                       className={`py-2 rounded-xl text-xs font-bold border-2 transition ${
                         exIntensity === opt.id
                           ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
@@ -1436,19 +1442,83 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                   max={180}
                   step={5}
                   value={exDuration}
-                  onChange={(e) => setExDuration(Number(e.target.value))}
+                  onChange={(e) => {
+                    setExDuration(Number(e.target.value));
+                    setManualBurned(null);
+                  }}
                   className="w-full accent-emerald-500"
                 />
               </div>
 
-              <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 p-4 flex items-center justify-between">
-                <span className="text-sm font-semibold flex items-center gap-2">
-                  <Dumbbell className="w-5 h-5 text-emerald-600" />
-                  {isTr ? 'Tahmini Yakılan Kalori' : 'Estimated Burn'}
-                </span>
-                <span className="text-xl font-extrabold text-emerald-600">
-                  {estimatedBurned} kcal
-                </span>
+              <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 p-4 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <span className="text-sm font-semibold flex items-center gap-2">
+                    <Dumbbell className="w-5 h-5 text-emerald-600 shrink-0" />
+                    {isTr ? 'Tahmini Yakılan Kalori' : 'Estimated Burn'}
+                  </span>
+                  <span className="text-[11px] text-emerald-700/70 dark:text-emerald-300/70 block mt-0.5 pl-7">
+                    {isTr ? 'Değiştirmek için yukarı/aşağı kaydır veya dokun' : 'Drag up/down or tap to edit'}
+                  </span>
+                </div>
+                {editingBurned ? (
+                  <div className="flex items-center gap-1 shrink-0">
+                    <input
+                      type="number"
+                      min={1}
+                      max={5000}
+                      autoFocus
+                      value={displayedBurned}
+                      onChange={(e) => {
+                        const v = Math.max(0, Math.min(5000, Number(e.target.value) || 0));
+                        setManualBurned(v);
+                      }}
+                      onBlur={() => setEditingBurned(false)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') setEditingBurned(false);
+                      }}
+                      className="w-20 px-2 py-1 rounded-xl border border-emerald-400 bg-white dark:bg-neutral-900 text-right text-lg font-extrabold text-emerald-600 outline-none"
+                    />
+                    <span className="text-sm font-bold text-emerald-600">kcal</span>
+                  </div>
+                ) : (
+                  <div
+                    role="slider"
+                    aria-label={isTr ? 'Yakılan kalori' : 'Calories burned'}
+                    aria-valuenow={displayedBurned}
+                    tabIndex={0}
+                    onPointerDown={(e) => {
+                      e.currentTarget.setPointerCapture(e.pointerId);
+                      burnDragRef.current = {
+                        startY: e.clientY,
+                        startVal: displayedBurned,
+                        moved: false,
+                      };
+                    }}
+                    onPointerMove={(e) => {
+                      if (!burnDragRef.current) return;
+                      const dy = burnDragRef.current.startY - e.clientY;
+                      if (Math.abs(dy) > 4) {
+                        burnDragRef.current.moved = true;
+                      }
+                      const delta = Math.round(dy / 4) * 5;
+                      const next = Math.max(5, Math.min(5000, burnDragRef.current.startVal + delta));
+                      setManualBurned(next);
+                    }}
+                    onPointerUp={() => {
+                      if (burnDragRef.current && !burnDragRef.current.moved) {
+                        setEditingBurned(true);
+                      }
+                      burnDragRef.current = null;
+                    }}
+                    onPointerCancel={() => {
+                      burnDragRef.current = null;
+                    }}
+                    className="touch-none select-none cursor-ns-resize px-3 py-1.5 rounded-xl bg-white/80 dark:bg-neutral-900/60 border border-emerald-200 dark:border-emerald-700/60 text-xl font-extrabold text-emerald-600 shrink-0 flex items-center gap-1"
+                  >
+                    <span>{displayedBurned} kcal</span>
+                    <span className="text-xs opacity-60">↕</span>
+                  </div>
+                )}
               </div>
 
               <button
@@ -1469,7 +1539,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                           ? selectedEx.nameTr
                           : selectedEx.nameEn),
                     durationMin: exDuration,
-                    caloriesBurned: estimatedBurned,
+                    caloriesBurned: displayedBurned,
                   });
                   onClose();
                 }}
