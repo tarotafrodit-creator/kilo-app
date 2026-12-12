@@ -8,18 +8,41 @@ import { Language } from '../types';
 interface AuthScreenProps {
   language: Language;
   initialMode?: 'login' | 'signup';
+  loginOnly?: boolean;
   postOnboarding?: boolean;
   onBack?: () => void;
+}
+
+function formatAuthError(raw: string, isTr: boolean): string {
+  if (!isTr) return raw;
+  const msg = raw.toLowerCase();
+  if (msg.includes('invalid login credentials')) {
+    return 'E-posta veya şifre hatalı.';
+  }
+  if (msg.includes('email not confirmed')) {
+    return 'Lütfen önce e-postanıza gelen doğrulama bağlantısına tıklayın.';
+  }
+  if (msg.includes('user already registered')) {
+    return 'Bu e-posta adresi zaten kayıtlı. Lütfen giriş yapın.';
+  }
+  if (msg.includes('password should be at least')) {
+    return 'Şifre en az 6 karakter olmalıdır.';
+  }
+  if (msg.includes('rate limit') || msg.includes('too many requests')) {
+    return 'Çok fazla deneme yaptınız. Lütfen biraz bekleyip tekrar deneyin.';
+  }
+  return raw;
 }
 
 export const AuthScreen: React.FC<AuthScreenProps> = ({
   language,
   initialMode = 'login',
+  loginOnly = false,
   postOnboarding = false,
   onBack,
 }) => {
   const isTr = language === 'tr';
-  const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
+  const [mode, setMode] = useState<'login' | 'signup'>(loginOnly ? 'login' : initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -67,7 +90,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         }
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Kimlik doğrulama hatası');
+      const msg = err instanceof Error ? err.message : 'Kimlik doğrulama hatası';
+      setError(formatAuthError(msg, isTr));
     } finally {
       setLoading(false);
     }
@@ -99,7 +123,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
           : 'Password reset link sent to your email.'
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Şifre sıfırlama hatası');
+      const msg = err instanceof Error ? err.message : 'Şifre sıfırlama hatası';
+      setError(formatAuthError(msg, isTr));
     } finally {
       setLoading(false);
     }
@@ -133,7 +158,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         if (err) throw err;
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Google giriş hatası');
+      const msg = err instanceof Error ? err.message : 'Google giriş hatası';
+      setError(formatAuthError(msg, isTr));
       setLoading(false);
     }
   };
@@ -200,38 +226,40 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 : 'Keep your meals, macros, and weight synced across devices.'}
           </p>
 
-          <div className="grid grid-cols-2 bg-neutral-100 dark:bg-neutral-900 p-1 rounded-2xl mb-5">
-            <button
-              type="button"
-              onClick={() => {
-                setMode('login');
-                setError('');
-                setInfo('');
-              }}
-              className={`py-2.5 rounded-xl text-xs font-bold transition ${
-                mode === 'login'
-                  ? 'bg-white dark:bg-neutral-800 shadow-sm'
-                  : 'text-neutral-500'
-              }`}
-            >
-              {isTr ? 'Giriş Yap' : 'Sign In'}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMode('signup');
-                setError('');
-                setInfo('');
-              }}
-              className={`py-2.5 rounded-xl text-xs font-bold transition ${
-                mode === 'signup'
-                  ? 'bg-white dark:bg-neutral-800 shadow-sm'
-                  : 'text-neutral-500'
-              }`}
-            >
-              {isTr ? 'Kayıt Ol' : 'Sign Up'}
-            </button>
-          </div>
+          {!loginOnly && (
+            <div className="grid grid-cols-2 bg-neutral-100 dark:bg-neutral-900 p-1 rounded-2xl mb-5">
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('login');
+                  setError('');
+                  setInfo('');
+                }}
+                className={`py-2.5 rounded-xl text-xs font-bold transition ${
+                  mode === 'login'
+                    ? 'bg-white dark:bg-neutral-800 shadow-sm'
+                    : 'text-neutral-500'
+                }`}
+              >
+                {isTr ? 'Giriş Yap' : 'Sign In'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('signup');
+                  setError('');
+                  setInfo('');
+                }}
+                className={`py-2.5 rounded-xl text-xs font-bold transition ${
+                  mode === 'signup'
+                    ? 'bg-white dark:bg-neutral-800 shadow-sm'
+                    : 'text-neutral-500'
+                }`}
+              >
+                {isTr ? 'Kayıt Ol' : 'Sign Up'}
+              </button>
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-3.5">
             <div className="relative">

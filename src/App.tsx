@@ -266,6 +266,7 @@ export function App() {
       <AuthScreen
         language={state.settings.language}
         initialMode={authStep}
+        loginOnly={authStep === 'login'}
         postOnboarding={state.profile.onboardingCompleted && authStep === 'signup'}
         onBack={() => setAuthStep('welcome')}
       />
