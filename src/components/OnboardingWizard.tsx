@@ -136,7 +136,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
       if (onBackToWelcome) onBackToWelcome();
       return;
     }
-    if (step === 8) setStep(6);
+    if (step === 8) setStep(5);
     else if (step === 4 && weightDiff < 0.1) setStep(2);
     else setStep((s) => s - 1);
   };
@@ -144,6 +144,10 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
   const handleNext = () => {
     if (step === 2 && weightDiff < 0.1) {
       setStep(4);
+      return;
+    }
+    if (step === 5) {
+      setStep(7);
       return;
     }
     setStep((s) => s + 1);
