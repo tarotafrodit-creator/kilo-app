@@ -50,6 +50,14 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
           },
         });
         if (err) throw err;
+        if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+          setError(
+            isTr
+              ? 'Bu e-posta adresi zaten kayıtlı. Lütfen "Giriş Yap" sekmesinden giriş yapın.'
+              : 'This email is already registered. Please sign in instead.'
+          );
+          return;
+        }
         if (!data.session) {
           setInfo(
             isTr
@@ -60,6 +68,38 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Kimlik doğrulama hatası');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleForgotPassword = async () => {
+    if (!supabase) return;
+    if (!email.trim()) {
+      setError(
+        isTr
+          ? 'Şifre sıfırlamak için önce e-posta adresinizi girin.'
+          : 'Enter your email address first.'
+      );
+      return;
+    }
+    setError('');
+    setInfo('');
+    setLoading(true);
+    try {
+      const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: Capacitor.isNativePlatform()
+          ? NATIVE_OAUTH_REDIRECT
+          : window.location.origin,
+      });
+      if (err) throw err;
+      setInfo(
+        isTr
+          ? 'Şifre sıfırlama bağlantısı e-posta adresinize gönderildi.'
+          : 'Password reset link sent to your email.'
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Şifre sıfırlama hatası');
     } finally {
       setLoading(false);
     }
@@ -218,6 +258,19 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 className="w-full pl-10 pr-4 py-3.5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-900 dark:focus:ring-white"
               />
             </div>
+
+            {mode === 'login' && (
+              <div className="flex justify-end -mt-1">
+                <button
+                  type="button"
+                  onClick={() => void handleForgotPassword()}
+                  disabled={loading}
+                  className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
+                >
+                  {isTr ? 'Şifremi unuttum?' : 'Forgot password?'}
+                </button>
+              </div>
+            )}
 
             {error && (
               <div className="p-3 rounded-2xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 text-xs font-semibold">

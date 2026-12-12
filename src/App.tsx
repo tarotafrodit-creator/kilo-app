@@ -53,6 +53,10 @@ export function App() {
   const [editingExercise, setEditingExercise] = useState<ExerciseEntry | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [recoveryOpen, setRecoveryOpen] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [recoveryMsg, setRecoveryMsg] = useState('');
+  const [recoveryLoading, setRecoveryLoading] = useState(false);
   const defaultNameRef = useRef<string>('');
   const [authStep, setAuthStep] = useState<'welcome' | 'onboarding' | 'login' | 'signup'>('welcome');
   const [authReady, setAuthReady] = useState<boolean>(!supabase);
@@ -119,7 +123,12 @@ export function App() {
       setAuthReady(true);
     });
 
-    const { data: sub } = supabase.auth.onAuthStateChange(async (_event, session) => {
+    const { data: sub } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        setRecoveryOpen(true);
+        setRecoveryMsg('');
+        setNewPassword('');
+      }
       if (session?.user) {
         setUserId(session.user.id);
         setUserEmail(session.user.email || null);
@@ -468,6 +477,63 @@ export function App() {
           onUpdateGoals={updateGoals}
           onRecalcGoals={recalculateGoalsFromProfile}
         />
+
+        {recoveryOpen && (
+          <div className="absolute inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-5">
+            <div className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#161920] border border-neutral-200 dark:border-neutral-800 p-6 space-y-4 shadow-2xl">
+              <h2 className="text-lg font-extrabold">
+                {state.settings.language === 'tr' ? 'Yeni Şifre Belirle' : 'Set New Password'}
+              </h2>
+              <p className="text-xs text-neutral-500">
+                {state.settings.language === 'tr'
+                  ? 'Hesabın için en az 6 karakterli yeni bir şifre yaz.'
+                  : 'Enter a new password (at least 6 characters).'}
+              </p>
+              <input
+                type="password"
+                minLength={6}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder={state.settings.language === 'tr' ? 'Yeni şifre (en az 6 karakter)' : 'New password (min 6 chars)'}
+                className="w-full px-3.5 py-3 rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-sm focus:outline-none"
+              />
+              {recoveryMsg && (
+                <div className="text-xs font-semibold text-rose-500">{recoveryMsg}</div>
+              )}
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setRecoveryOpen(false)}
+                  className="flex-1 py-3 rounded-2xl bg-neutral-100 dark:bg-neutral-800 text-xs font-bold"
+                >
+                  {state.settings.language === 'tr' ? 'İptal' : 'Cancel'}
+                </button>
+                <button
+                  type="button"
+                  disabled={recoveryLoading || newPassword.length < 6}
+                  onClick={async () => {
+                    if (!supabase) return;
+                    setRecoveryLoading(true);
+                    setRecoveryMsg('');
+                    try {
+                      const { error } = await supabase.auth.updateUser({ password: newPassword });
+                      if (error) throw error;
+                      setRecoveryOpen(false);
+                      setNewPassword('');
+                    } catch (err) {
+                      setRecoveryMsg(err instanceof Error ? err.message : 'Hata');
+                    } finally {
+                      setRecoveryLoading(false);
+                    }
+                  }}
+                  className="flex-1 py-3 rounded-2xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-bold disabled:opacity-40"
+                >
+                  {state.settings.language === 'tr' ? 'Kaydet' : 'Save'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
