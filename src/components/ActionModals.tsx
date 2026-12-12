@@ -1106,6 +1106,44 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                 />
               </div>
 
+              {savedFoods.length > 0 && !searchQuery.trim() && (
+                <div className="space-y-2">
+                  <div className="text-xs font-bold tracking-wider text-emerald-600 dark:text-emerald-400 px-1">
+                    {isTr ? 'KAYITLI YİYECEKLER' : 'SAVED FOODS'}
+                  </div>
+                  <div className="space-y-1.5">
+                    {savedFoods.map((item) => (
+                      <div
+                        key={item.id}
+                        className="rounded-2xl border border-emerald-200/80 dark:border-emerald-500/25 bg-emerald-50/40 dark:bg-emerald-500/10 p-3 flex items-center justify-between gap-2"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="font-bold text-sm truncate">{item.name}</div>
+                          <div className="text-xs text-neutral-500 dark:text-neutral-400">
+                            {Math.round(item.calories * catalogMult)} kcal · P:{Math.round(item.proteinG * catalogMult)}g K:{Math.round(item.carbsG * catalogMult)}g Y:{Math.round(item.fatG * catalogMult)}g
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleLogCatalogFood(item, 'saved')}
+                          className="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shrink-0"
+                        >
+                          + {tr.add}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onRemoveSavedFood(item.id)}
+                          className="p-1.5 text-neutral-400 hover:text-rose-500"
+                          aria-label={tr.delete}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* Category Filter Strip */}
               <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
                 {FOOD_CATEGORIES.map((cat) => (

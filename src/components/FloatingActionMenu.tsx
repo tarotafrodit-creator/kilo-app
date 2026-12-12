@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   Activity,
-  Bookmark,
   ChevronRight,
   MessageSquareText,
   ScanBarcode,
@@ -50,13 +49,6 @@ export const FloatingActionMenu: React.FC<FloatingActionMenuProps> = ({
       sub: tr.addExerciseSub,
       iconBg: 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900',
       icon: <Activity className="w-6 h-6" />,
-    },
-    {
-      id: 'saved',
-      title: tr.savedFoods,
-      sub: tr.savedFoodsSub,
-      iconBg: 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-500',
-      icon: <Bookmark className="w-6 h-6 fill-emerald-500" />,
     },
     {
       id: 'search',
