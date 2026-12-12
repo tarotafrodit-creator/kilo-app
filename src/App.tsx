@@ -53,6 +53,7 @@ export function App() {
   const [editingExercise, setEditingExercise] = useState<ExerciseEntry | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string | null>(null);
+  const defaultNameRef = useRef<string>('');
   const [authStep, setAuthStep] = useState<'welcome' | 'onboarding' | 'login' | 'signup'>('welcome');
   const [authReady, setAuthReady] = useState<boolean>(!supabase);
   const [cloudSynced, setCloudSynced] = useState<boolean>(false);
@@ -105,6 +106,14 @@ export function App() {
       if (session?.user) {
         setUserId(session.user.id);
         setUserEmail(session.user.email || null);
+        defaultNameRef.current = String(
+          session.user.user_metadata?.full_name ||
+            session.user.user_metadata?.name ||
+            session.user.email?.split('@')[0] ||
+            ''
+        )
+          .trim()
+          .slice(0, 40);
         await hydrateFromCloud(session.user.id);
       }
       setAuthReady(true);
@@ -114,6 +123,14 @@ export function App() {
       if (session?.user) {
         setUserId(session.user.id);
         setUserEmail(session.user.email || null);
+        defaultNameRef.current = String(
+          session.user.user_metadata?.full_name ||
+            session.user.user_metadata?.name ||
+            session.user.email?.split('@')[0] ||
+            ''
+        )
+          .trim()
+          .slice(0, 40);
         await hydrateFromCloud(session.user.id);
       } else {
         loadedUserIdRef.current = null;
@@ -156,6 +173,14 @@ export function App() {
       void listenerPromise.then((h) => h.remove());
     };
   }, []);
+
+  // Auto-fill profile name from Google/email if empty after cloud hydration
+  useEffect(() => {
+    if (!cloudSynced || !userId) return;
+    if (!state.profile.name.trim() && defaultNameRef.current) {
+      updateProfile({ name: defaultNameRef.current }, false);
+    }
+  }, [cloudSynced, userId, state.profile.name, updateProfile]);
 
   // Schedule daily meal reminder on native Android/iOS once onboarding is complete
   useEffect(() => {
