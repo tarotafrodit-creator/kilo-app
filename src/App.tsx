@@ -3,7 +3,7 @@ import { BarChart3, Home, Plus, Settings } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { App as CapApp } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
-import { FoodEntry, MainTab } from './types';
+import { ExerciseEntry, FoodEntry, MainTab } from './types';
 import { useAppState } from './store/useAppState';
 import { t } from './i18n/translations';
 import { computeStreak, getTodayKey } from './utils/calculations';
@@ -50,6 +50,7 @@ export function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeModal, setActiveModal] = useState<ActiveModalType>(null);
   const [editingMeal, setEditingMeal] = useState<FoodEntry | null>(null);
+  const [editingExercise, setEditingExercise] = useState<ExerciseEntry | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [authStep, setAuthStep] = useState<'welcome' | 'onboarding' | 'login' | 'signup'>('welcome');
@@ -156,11 +157,21 @@ export function App() {
     };
   }, []);
 
-  // Schedule daily 21:00 meal reminder on native Android/iOS once onboarding is complete
+  // Schedule daily meal reminder on native Android/iOS once onboarding is complete
   useEffect(() => {
     if (!userId || !state.profile.onboardingCompleted) return;
-    void scheduleDailyMealReminder(state.settings.language);
-  }, [userId, state.profile.onboardingCompleted, state.settings.language]);
+    void scheduleDailyMealReminder(
+      state.settings.language,
+      state.settings.reminderEnabled !== false,
+      state.settings.reminderHour ?? 21
+    );
+  }, [
+    userId,
+    state.profile.onboardingCompleted,
+    state.settings.language,
+    state.settings.reminderEnabled,
+    state.settings.reminderHour,
+  ]);
 
   // Debounced sync to Supabase whenever state changes AFTER initial cloud hydration
   useEffect(() => {
@@ -269,6 +280,11 @@ export function App() {
                 setEditingMeal(meal);
                 setActiveModal('editMeal');
               }}
+              onEditExercise={(ex) => {
+                setEditingExercise(ex);
+                setActiveModal('editExercise');
+              }}
+              onUpdateMealType={(meal, mealType) => updateEntry({ ...meal, mealType })}
               onToggleSaveFood={toggleSaveFood}
               onOpenPhotoAnalysis={() => setActiveModal('photo')}
             />
@@ -395,9 +411,11 @@ export function App() {
           state={state}
           selectedDate={selectedDate}
           editingMeal={editingMeal}
+          editingExercise={editingExercise}
           onClose={() => {
             setActiveModal(null);
             setEditingMeal(null);
+            setEditingExercise(null);
           }}
           onSwitchModal={setActiveModal}
           onAddEntry={addEntry}

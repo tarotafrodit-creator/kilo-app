@@ -17,6 +17,7 @@ import {
   AppState,
   ChatMessage,
   DailyLogEntry,
+  ExerciseEntry,
   FoodEntry,
   Gender,
   NutritionGoals,
@@ -57,6 +58,7 @@ export type ActiveModalType =
   | 'saved'
   | 'exercise'
   | 'editMeal'
+  | 'editExercise'
   | 'addWeight'
   | 'personal'
   | 'nutrition'
@@ -69,6 +71,7 @@ interface ActionModalsProps {
   state: AppState;
   selectedDate: string;
   editingMeal: FoodEntry | null;
+  editingExercise?: ExerciseEntry | null;
   onClose: () => void;
   onSwitchModal?: (next: ActiveModalType) => void;
   onAddEntry: (entry: DailyLogEntry) => void;
@@ -123,6 +126,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
   state,
   selectedDate,
   editingMeal,
+  editingExercise,
   onClose,
   onSwitchModal,
   onAddEntry,
@@ -248,6 +252,12 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
   });
   const [editPortionMult, setEditPortionMult] = useState(1);
 
+  const [editExerciseDraft, setEditExerciseDraft] = useState({
+    name: '',
+    durationMin: '',
+    caloriesBurned: '',
+  });
+
   useEffect(() => {
     if (modal === 'editMeal' && editingMeal) {
       setEditPortionMult(1);
@@ -258,6 +268,12 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
         proteinG: String(editingMeal.proteinG),
         carbsG: String(editingMeal.carbsG),
         fatG: String(editingMeal.fatG),
+      });
+    } else if (modal === 'editExercise' && editingExercise) {
+      setEditExerciseDraft({
+        name: editingExercise.name,
+        durationMin: String(editingExercise.durationMin),
+        caloriesBurned: String(editingExercise.caloriesBurned),
       });
     } else if (modal === 'weightGoal') {
       setWeightGoalDraft({
@@ -583,6 +599,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
     saved: tr.savedFoods,
     exercise: tr.addExercise,
     editMeal: isTr ? 'Öğünü Düzenle' : 'Edit Meal',
+    editExercise: isTr ? 'Egzersizi Düzenle' : 'Edit Exercise',
     addWeight: tr.addWeight,
     personal: tr.personalInfo,
     nutrition: tr.nutritionGoals,
@@ -1551,6 +1568,81 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
           )}
 
           {/* 7. ADD WEIGHT */}
+          {/* 7b. EDIT EXERCISE */}
+          {modal === 'editExercise' && editingExercise && (
+            <>
+              <div>
+                <label className="text-xs font-semibold text-neutral-500 block mb-1">
+                  {isTr ? 'Egzersiz Adı' : 'Exercise Name'}
+                </label>
+                <input
+                  type="text"
+                  value={editExerciseDraft.name}
+                  onChange={(e) =>
+                    setEditExerciseDraft({ ...editExerciseDraft, name: e.target.value })
+                  }
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-sm font-semibold"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs font-semibold text-neutral-500 block mb-1">
+                    {isTr ? 'Süre (dk)' : 'Duration (min)'}
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={600}
+                    value={editExerciseDraft.durationMin}
+                    onChange={(e) =>
+                      setEditExerciseDraft({ ...editExerciseDraft, durationMin: e.target.value })
+                    }
+                    className="w-full px-3 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-sm font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-neutral-500 block mb-1">
+                    {isTr ? 'Yakılan (kcal)' : 'Burned (kcal)'}
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={5000}
+                    value={editExerciseDraft.caloriesBurned}
+                    onChange={(e) =>
+                      setEditExerciseDraft({
+                        ...editExerciseDraft,
+                        caloriesBurned: e.target.value,
+                      })
+                    }
+                    className="w-full px-3 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-sm font-bold"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="button"
+                disabled={!editExerciseDraft.name.trim()}
+                onClick={() => {
+                  onUpdateEntry({
+                    ...editingExercise,
+                    name: editExerciseDraft.name.trim(),
+                    durationMin: Math.max(1, Math.round(Number(editExerciseDraft.durationMin) || 0)),
+                    caloriesBurned: Math.max(
+                      1,
+                      Math.round(Number(editExerciseDraft.caloriesBurned) || 0)
+                    ),
+                  });
+                  onClose();
+                }}
+                className="w-full py-3.5 rounded-2xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-bold text-sm disabled:opacity-40"
+              >
+                {tr.save}
+              </button>
+            </>
+          )}
+
           {modal === 'addWeight' && (
             <>
               <div className="flex items-center justify-center gap-3 py-1">

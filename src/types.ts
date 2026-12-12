@@ -49,6 +49,7 @@ export interface FoodEntry {
   imageDataUrl?: string;
   source: 'photo' | 'text' | 'search' | 'saved' | 'chat' | 'barcode';
   notes?: string;
+  mealType?: 'breakfast' | 'lunch' | 'dinner' | 'snack';
 }
 
 export interface ExerciseEntry {
@@ -103,6 +104,8 @@ export interface AppSettings {
   language: Language;
   geminiApiKey: string;
   geminiModel: string;
+  reminderEnabled?: boolean;
+  reminderHour?: number;
 }
 
 export interface AppState {

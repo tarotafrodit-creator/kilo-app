@@ -10,7 +10,7 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react';
-import { DailyLogEntry, FoodEntry, Language, NutritionGoals, SavedFoodItem } from '../types';
+import { DailyLogEntry, ExerciseEntry, FoodEntry, Language, NutritionGoals, SavedFoodItem } from '../types';
 import { t } from '../i18n/translations';
 import { formatDateKey, formatNumber } from '../utils/calculations';
 
@@ -26,6 +26,8 @@ interface HomeViewProps {
   onAddWater: (deltaMl: number) => void;
   onRemoveEntry: (id: string) => void;
   onEditMeal: (entry: FoodEntry) => void;
+  onEditExercise?: (entry: ExerciseEntry) => void;
+  onUpdateMealType?: (entry: FoodEntry, mealType: 'breakfast' | 'lunch' | 'dinner' | 'snack') => void;
   onToggleSaveFood: (item: SavedFoodItem) => void;
   onOpenPhotoAnalysis: () => void;
 }
@@ -42,6 +44,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onAddWater,
   onRemoveEntry,
   onEditMeal,
+  onEditExercise,
+  onUpdateMealType,
   onToggleSaveFood,
   onOpenPhotoAnalysis,
 }) => {
@@ -549,19 +553,49 @@ export const HomeView: React.FC<HomeViewProps> = ({
                         </span>
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => onRemoveEntry(entry.id)}
-                      className="p-2 text-neutral-400 hover:text-rose-500 transition"
-                      aria-label={tr.delete}
-                    >
-                      <Trash2 className="w-5 h-5" />
-                    </button>
+                    <div className="flex items-center gap-1 shrink-0">
+                      {onEditExercise && (
+                        <button
+                          type="button"
+                          onClick={() => onEditExercise(entry)}
+                          className="p-2 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 transition"
+                          aria-label={isTr ? 'Düzenle' : 'Edit'}
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => onRemoveEntry(entry.id)}
+                        className="p-2 text-neutral-400 hover:text-rose-500 transition"
+                        aria-label={tr.delete}
+                      >
+                        <Trash2 className="w-5 h-5" />
+                      </button>
+                    </div>
                   </div>
                 );
               }
 
               const saved = isSaved(entry.name);
+              const mealOrder = ['breakfast', 'lunch', 'dinner', 'snack'] as const;
+              const inferMealType = (): 'breakfast' | 'lunch' | 'dinner' | 'snack' => {
+                if (entry.mealType) return entry.mealType;
+                const hr = new Date(entry.createdAt).getHours();
+                if (hr >= 5 && hr < 11) return 'breakfast';
+                if (hr >= 11 && hr < 16) return 'lunch';
+                if (hr >= 16 && hr < 21) return 'dinner';
+                return 'snack';
+              };
+              const currentMealType = inferMealType();
+              const mealLabelMap = {
+                breakfast: isTr ? 'Kahvaltı' : 'Breakfast',
+                lunch: isTr ? 'Öğle' : 'Lunch',
+                dinner: isTr ? 'Akşam' : 'Dinner',
+                snack: isTr ? 'Ara Öğün' : 'Snack',
+              };
+              const nextMealType =
+                mealOrder[(mealOrder.indexOf(currentMealType) + 1) % mealOrder.length];
               return (
                 <div
                   key={entry.id}
@@ -584,7 +618,17 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       <div className="font-bold text-base truncate">{entry.name}</div>
                       <div className="text-base font-extrabold shrink-0">{entry.calories} kcal</div>
                     </div>
-                    <div className="text-xs text-neutral-400 truncate">{entry.portionLabel}</div>
+                    <div className="flex items-center gap-2 mt-0.5">
+                      <span className="text-xs text-neutral-400 truncate">{entry.portionLabel}</span>
+                      <button
+                        type="button"
+                        onClick={() => onUpdateMealType?.(entry, nextMealType)}
+                        className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 shrink-0"
+                        title={isTr ? 'Öğünü değiştir' : 'Switch meal'}
+                      >
+                        {mealLabelMap[currentMealType]}
+                      </button>
+                    </div>
                     <div className="flex items-center gap-1.5 mt-1.5 text-xs font-semibold">
                       <span className="px-2 py-0.5 rounded-md bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300">
                         P {entry.proteinG}g

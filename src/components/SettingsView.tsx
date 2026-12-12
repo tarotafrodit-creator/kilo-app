@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import {
+  Bell,
   Camera,
   Check,
   ChevronRight,
@@ -351,6 +352,68 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 );
               })}
             </div>
+          </div>
+
+          {/* Daily Meal Reminder */}
+          <div className="p-4 space-y-3 border-t border-neutral-100 dark:border-neutral-800">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-500 flex items-center justify-center">
+                  <Bell className="w-5 h-5" />
+                </div>
+                <div>
+                  <div className="font-semibold text-base">
+                    {isTr ? 'Günlük Hatırlatıcı' : 'Daily Reminder'}
+                  </div>
+                  <div className="text-xs text-neutral-400">
+                    {isTr ? 'Öğünlerini girmeyi unutma bildirimi' : 'Reminder to log your meals'}
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={settings.reminderEnabled !== false}
+                onClick={() =>
+                  onUpdateSettings({
+                    reminderEnabled: settings.reminderEnabled === false,
+                  })
+                }
+                className={`w-12 h-7 rounded-full transition-colors p-0.5 shrink-0 ${
+                  settings.reminderEnabled !== false
+                    ? 'bg-emerald-500'
+                    : 'bg-neutral-300 dark:bg-neutral-700'
+                }`}
+              >
+                <div
+                  className={`w-6 h-6 rounded-full bg-white shadow transition-transform ${
+                    settings.reminderEnabled !== false ? 'translate-x-5' : 'translate-x-0'
+                  }`}
+                />
+              </button>
+            </div>
+
+            {settings.reminderEnabled !== false && (
+              <div className="grid grid-cols-4 gap-2 pt-1">
+                {[19, 20, 21, 22].map((hr) => {
+                  const active = (settings.reminderHour ?? 21) === hr;
+                  return (
+                    <button
+                      key={hr}
+                      type="button"
+                      onClick={() => onUpdateSettings({ reminderHour: hr })}
+                      className={`py-2 rounded-xl text-xs font-bold border transition ${
+                        active
+                          ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                          : 'border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300'
+                      }`}
+                    >
+                      {hr}:00
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
       </div>
