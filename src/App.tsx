@@ -246,8 +246,13 @@ export function App() {
   return (
     <div className="min-h-screen w-full bg-neutral-100 dark:bg-neutral-950 flex items-center justify-center sm:p-4">
       <div className="w-full max-w-[430px] h-screen sm:h-[844px] sm:max-h-[92vh] sm:rounded-[40px] bg-[#FAFAFB] dark:bg-[#0D0F12] text-neutral-900 dark:text-neutral-50 shadow-2xl sm:border border-neutral-200 dark:border-neutral-800 flex flex-col overflow-hidden relative">
+        {/* Fixed iOS/Android status-bar spacer so scrolled content never slides under clock/battery */}
+        <div
+          className="shrink-0 w-full bg-[#FAFAFB] dark:bg-[#0D0F12]"
+          style={{ height: 'env(safe-area-inset-top, 0px)' }}
+        />
         {/* Main Scrollable Content */}
-        <main className="flex-1 overflow-y-auto no-scrollbar safe-top">
+        <main className="flex-1 overflow-y-auto no-scrollbar">
           {activeTab === 'home' && (
             <HomeView
               selectedDate={selectedDate}

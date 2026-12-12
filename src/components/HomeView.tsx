@@ -379,6 +379,42 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 </div>
               </div>
             </div>
+
+            {/* Compact Water Quick-Bar on Page 1 */}
+            <div className="rounded-2xl bg-white dark:bg-[#161920] border border-neutral-200/80 dark:border-neutral-800 px-3.5 py-2.5 flex items-center justify-between gap-2.5 shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
+              <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-blue-500 flex items-center justify-center shrink-0">
+                  <Droplet className="w-4 h-4 fill-blue-500" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-xs font-bold text-neutral-800 dark:text-neutral-100 truncate">
+                    {(waterMl / 1000).toFixed(1)} / {goals.waterLiters} L
+                  </div>
+                  <div className="h-1.5 w-full rounded-full bg-blue-100 dark:bg-blue-500/20 overflow-hidden mt-1">
+                    <div
+                      className="h-full rounded-full bg-blue-500 transition-all duration-300"
+                      style={{ width: `${waterPct}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => onAddWater(250)}
+                  className="px-2.5 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 text-xs font-bold hover:bg-blue-100 transition"
+                >
+                  +250ml
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onAddWater(500)}
+                  className="px-2.5 py-1.5 rounded-xl bg-blue-500 text-white text-xs font-bold hover:bg-blue-600 transition"
+                >
+                  +500ml
+                </button>
+              </div>
+            </div>
           </div>
 
           {/* Page 2: Water Tracking + Daily Summary */}
