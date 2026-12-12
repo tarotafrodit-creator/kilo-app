@@ -43,6 +43,11 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         const { data, error: err } = await supabase.auth.signUp({
           email: email.trim(),
           password,
+          options: {
+            emailRedirectTo: Capacitor.isNativePlatform()
+              ? NATIVE_OAUTH_REDIRECT
+              : window.location.origin,
+          },
         });
         if (err) throw err;
         if (!data.session) {
