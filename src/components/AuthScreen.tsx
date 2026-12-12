@@ -93,9 +93,22 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     }
   };
 
+  const isNative = Capacitor.isNativePlatform();
   return (
-    <div className="min-h-screen w-full bg-neutral-100 dark:bg-neutral-950 flex items-center justify-center sm:p-4">
-      <div className="w-full max-w-[430px] min-h-screen sm:min-h-[844px] sm:rounded-[40px] bg-white dark:bg-[#0D0F12] text-neutral-900 dark:text-neutral-50 shadow-2xl sm:border border-neutral-200 dark:border-neutral-800 flex flex-col justify-between p-6">
+    <div
+      className={
+        isNative
+          ? 'min-h-screen w-full bg-white dark:bg-[#0D0F12]'
+          : 'min-h-screen w-full bg-neutral-100 dark:bg-neutral-950 flex items-center justify-center sm:p-4'
+      }
+    >
+      <div
+        className={
+          isNative
+            ? 'w-full min-h-screen bg-white dark:bg-[#0D0F12] text-neutral-900 dark:text-neutral-50 flex flex-col justify-between p-6'
+            : 'w-full max-w-[430px] min-h-screen sm:min-h-[844px] sm:rounded-[40px] bg-white dark:bg-[#0D0F12] text-neutral-900 dark:text-neutral-50 shadow-2xl sm:border border-neutral-200 dark:border-neutral-800 flex flex-col justify-between p-6'
+        }
+      >
         <div style={{ paddingTop: 'calc(1rem + env(safe-area-inset-top, 0px))' }}>
           {onBack && (
             <button

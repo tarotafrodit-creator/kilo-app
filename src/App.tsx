@@ -279,9 +279,22 @@ export function App() {
     setActiveModal(action);
   };
 
+  const isNative = Capacitor.isNativePlatform();
   return (
-    <div className="min-h-screen w-full bg-neutral-100 dark:bg-neutral-950 flex items-center justify-center sm:p-4">
-      <div className="w-full max-w-[430px] h-screen sm:h-[844px] sm:max-h-[92vh] sm:rounded-[40px] bg-[#FAFAFB] dark:bg-[#0D0F12] text-neutral-900 dark:text-neutral-50 shadow-2xl sm:border border-neutral-200 dark:border-neutral-800 flex flex-col overflow-hidden relative">
+    <div
+      className={
+        isNative
+          ? 'min-h-screen w-full bg-[#FAFAFB] dark:bg-[#0D0F12]'
+          : 'min-h-screen w-full bg-neutral-100 dark:bg-neutral-950 flex items-center justify-center sm:p-4'
+      }
+    >
+      <div
+        className={
+          isNative
+            ? 'w-full h-screen bg-[#FAFAFB] dark:bg-[#0D0F12] text-neutral-900 dark:text-neutral-50 flex flex-col overflow-hidden relative'
+            : 'w-full max-w-[430px] h-screen sm:h-[844px] sm:max-h-[92vh] sm:rounded-[40px] bg-[#FAFAFB] dark:bg-[#0D0F12] text-neutral-900 dark:text-neutral-50 shadow-2xl sm:border border-neutral-200 dark:border-neutral-800 flex flex-col overflow-hidden relative'
+        }
+      >
         {/* Fixed iOS/Android status-bar spacer so scrolled content never slides under clock/battery */}
         <div
           className="shrink-0 w-full bg-[#FAFAFB] dark:bg-[#0D0F12]"

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import {
   Activity,
   Armchair,
@@ -237,9 +238,22 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
 
   const filledSegments = Math.min(TOTAL_STEPS, step + 1);
 
+  const isNative = Capacitor.isNativePlatform();
   return (
-    <div className="min-h-screen w-full bg-neutral-100 dark:bg-neutral-950 flex items-center justify-center sm:p-4">
-      <div className="w-full max-w-[430px] min-h-screen sm:min-h-[844px] sm:max-h-[900px] sm:rounded-[40px] bg-white dark:bg-[#0D0F12] text-neutral-900 dark:text-neutral-50 shadow-2xl sm:border border-neutral-200 dark:border-neutral-800 flex flex-col overflow-hidden relative">
+    <div
+      className={
+        isNative
+          ? 'min-h-screen w-full bg-white dark:bg-[#0D0F12]'
+          : 'min-h-screen w-full bg-neutral-100 dark:bg-neutral-950 flex items-center justify-center sm:p-4'
+      }
+    >
+      <div
+        className={
+          isNative
+            ? 'w-full min-h-screen bg-white dark:bg-[#0D0F12] text-neutral-900 dark:text-neutral-50 flex flex-col overflow-hidden relative'
+            : 'w-full max-w-[430px] min-h-screen sm:min-h-[844px] sm:max-h-[900px] sm:rounded-[40px] bg-white dark:bg-[#0D0F12] text-neutral-900 dark:text-neutral-50 shadow-2xl sm:border border-neutral-200 dark:border-neutral-800 flex flex-col overflow-hidden relative'
+        }
+      >
         {/* Top bar with Back & Segmented progress */}
         <div
           className="px-5 pb-3 flex items-center gap-3"
