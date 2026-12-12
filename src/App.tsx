@@ -21,6 +21,7 @@ import { ProgressView } from './components/ProgressView';
 import { SettingsView } from './components/SettingsView';
 import { FloatingActionMenu, QuickActionType } from './components/FloatingActionMenu';
 import { ActionModals, ActiveModalType } from './components/ActionModals';
+import { scheduleDailyMealReminder } from './services/notifications';
 
 export function App() {
   const {
@@ -154,6 +155,12 @@ export function App() {
       void listenerPromise.then((h) => h.remove());
     };
   }, []);
+
+  // Schedule daily 21:00 meal reminder on native Android/iOS once onboarding is complete
+  useEffect(() => {
+    if (!userId || !state.profile.onboardingCompleted) return;
+    void scheduleDailyMealReminder(state.settings.language);
+  }, [userId, state.profile.onboardingCompleted, state.settings.language]);
 
   // Debounced sync to Supabase whenever state changes AFTER initial cloud hydration
   useEffect(() => {
